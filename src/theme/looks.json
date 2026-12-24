@@ -1,0 +1,1386 @@
+[
+ {
+  "id": "sunset",
+  "name": "Sunset",
+  "about": "The sun goes down as you spend",
+  "font": "Plus Jakarta Sans",
+  "weight": 700,
+  "r": 22,
+  "rs": 14,
+  "pill": 22,
+  "icons": "iconoir",
+  "nav": "glow",
+  "enter": [
+   "rise",
+   600,
+   70
+  ],
+  "drift": "drift",
+  "seeds": [
+   "Background",
+   "Sky",
+   "Sun"
+  ],
+  "palettes": [
+   {
+    "id": "evening",
+    "name": "Evening",
+    "colors": [
+     "#17475c",
+     "#a85642",
+     "#ffe3ad"
+    ],
+    "vars": {
+     "dark": true,
+     "bg": "#0a2029",
+     "gink": "#fff4e6",
+     "gdim": "#a9c0c4",
+     "card": "#123039",
+     "hi": "#1d434d",
+     "ink": "#fff4e6",
+     "dim": "#a9c0c4",
+     "acc": "#ffb45e",
+     "on": "#2b1500",
+     "link": "#ffb45e",
+     "line": "#26505a",
+     "field": "#0a2029",
+     "hero": "linear-gradient(180deg,var(--s1),var(--s2))",
+     "hink": "#fff8ee",
+     "bar": "#d99a72",
+     "soon": "#6f8f94",
+     "now": "#ffb45e",
+     "nav": "#0d2832",
+     "undo": "#9a4a10",
+     "s1": "#17475c",
+     "s2": "#a85642",
+     "s3": "#f3a65c",
+     "sun": "#ffe3ad",
+     "h1": "#7d4a4c",
+     "h2": "#2f4a52",
+     "h3": "#0f2e38",
+     "low": "#fff4e6"
+    }
+   },
+   {
+    "id": "moonlight",
+    "name": "Moonlight",
+    "colors": [
+     "#0d1536",
+     "#2b4180",
+     "#fbf4d9"
+    ],
+    "vars": {
+     "dark": true,
+     "bg": "#0b1024",
+     "gink": "#eef1ff",
+     "gdim": "#aab4d4",
+     "card": "#151c38",
+     "hi": "#222c52",
+     "ink": "#eef1ff",
+     "dim": "#aab4d4",
+     "acc": "#f3dfa2",
+     "on": "#1d1600",
+     "link": "#f3dfa2",
+     "line": "#2c3763",
+     "field": "#0b1024",
+     "hero": "linear-gradient(180deg,var(--s1),var(--s2))",
+     "hink": "#f5f7ff",
+     "bar": "#7f95cf",
+     "soon": "#6a78a8",
+     "now": "#f3dfa2",
+     "nav": "#0f152d",
+     "undo": "#7a5a00",
+     "s1": "#0d1536",
+     "s2": "#2b4180",
+     "s3": "#6f8fc4",
+     "sun": "#fbf4d9",
+     "h1": "#3a4f86",
+     "h2": "#243363",
+     "h3": "#121a38",
+     "low": "#eef1ff"
+    }
+   },
+   {
+    "id": "backwater",
+    "name": "Backwater",
+    "colors": [
+     "#0e4a45",
+     "#2f7a66",
+     "#fff0b5"
+    ],
+    "vars": {
+     "dark": true,
+     "bg": "#0a2621",
+     "gink": "#f3f7e6",
+     "gdim": "#a9c7b5",
+     "card": "#12362f",
+     "hi": "#1d4a40",
+     "ink": "#f3f7e6",
+     "dim": "#a9c7b5",
+     "acc": "#f2d06b",
+     "on": "#231a00",
+     "link": "#f2d06b",
+     "line": "#28594d",
+     "field": "#0a2621",
+     "hero": "linear-gradient(180deg,var(--s1),var(--s2))",
+     "hink": "#f9fbef",
+     "bar": "#8fc7a2",
+     "soon": "#6f9c89",
+     "now": "#f2d06b",
+     "nav": "#0d2d27",
+     "undo": "#7d5c00",
+     "s1": "#0e4a45",
+     "s2": "#2f7a66",
+     "s3": "#e9cf82",
+     "sun": "#fff0b5",
+     "h1": "#2f6b52",
+     "h2": "#1c4d3e",
+     "h3": "#0f332c",
+     "low": "#f3f7e6"
+    }
+   },
+   {
+    "id": "dawn",
+    "name": "Dawn",
+    "colors": [
+     "#a9d6ee",
+     "#ffcdb4",
+     "#ff7a3c"
+    ],
+    "vars": {
+     "dark": false,
+     "bg": "#fff3ec",
+     "gink": "#3b1d2c",
+     "gdim": "#7a5766",
+     "card": "#ffffff",
+     "hi": "#fbe3d9",
+     "ink": "#3b1d2c",
+     "dim": "#76535f",
+     "acc": "#c93f0a",
+     "on": "#ffffff",
+     "link": "#b23a08",
+     "line": "#f1d6ca",
+     "field": "#ffffff",
+     "hero": "linear-gradient(180deg,var(--s1),var(--s2))",
+     "hink": "#3b1d2c",
+     "bar": "#e59a86",
+     "soon": "#a3727f",
+     "now": "#ffb27a",
+     "nav": "#ffffff",
+     "undo": "#ffb27a",
+     "s1": "#a9d6ee",
+     "s2": "#ffcdb4",
+     "s3": "#ffe6b8",
+     "sun": "#ff7a3c",
+     "h1": "#e39a86",
+     "h2": "#b0646d",
+     "h3": "#552b40",
+     "low": "#fff1ea"
+    }
+   },
+   {
+    "id": "plumeria",
+    "name": "Plumeria",
+    "colors": [
+     "#2a0f2b",
+     "#7d2a5d",
+     "#ffc36b"
+    ]
+   },
+   {
+    "id": "ocean",
+    "name": "Ocean",
+    "colors": [
+     "#04233a",
+     "#0b5c86",
+     "#7fe3d4"
+    ]
+   },
+   {
+    "id": "desert",
+    "name": "Desert",
+    "colors": [
+     "#fff4dc",
+     "#f2b266",
+     "#a63a12"
+    ]
+   },
+   {
+    "id": "mist",
+    "name": "Mist",
+    "colors": [
+     "#eef3f0",
+     "#b8d8cd",
+     "#1f6a58"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dial",
+  "name": "Dial",
+  "about": "A bike meter for today’s money",
+  "font": "Saira Semi Condensed",
+  "weight": 600,
+  "r": 10,
+  "rs": 8,
+  "pill": 8,
+  "icons": "fluent",
+  "nav": "line",
+  "enter": [
+   "sweep",
+   380,
+   45
+  ],
+  "drift": "turn",
+  "seeds": [
+   "Background",
+   "Dial",
+   "Needle"
+  ],
+  "palettes": [
+   {
+    "id": "ivory",
+    "name": "Ivory",
+    "colors": [
+     "#17181a",
+     "#f5f1e6",
+     "#cf2a1e"
+    ],
+    "vars": {
+     "dark": true,
+     "bg": "#17181a",
+     "gink": "#f5f1e6",
+     "gdim": "#b0aca2",
+     "card": "#232427",
+     "hi": "#35363a",
+     "ink": "#f5f1e6",
+     "dim": "#b0aca2",
+     "acc": "#d42f23",
+     "on": "#ffffff",
+     "link": "#ff8d80",
+     "line": "#3a3b40",
+     "field": "#17181a",
+     "hero": "#f5f1e6",
+     "hink": "#1b1b1d",
+     "bar": "#77736a",
+     "soon": "#a5a096",
+     "now": "#cf2a1e",
+     "nav": "#101113",
+     "undo": "#b3241a"
+    }
+   },
+   {
+    "id": "night-ride",
+    "name": "Night ride",
+    "colors": [
+     "#000000",
+     "#101213",
+     "#ff7a1a"
+    ],
+    "vars": {
+     "dark": true,
+     "bg": "#000000",
+     "gink": "#f4f4f2",
+     "gdim": "#a9a9a6",
+     "card": "#141516",
+     "hi": "#262829",
+     "ink": "#f4f4f2",
+     "dim": "#a9a9a6",
+     "acc": "#ff7a1a",
+     "on": "#241000",
+     "link": "#ff9d55",
+     "line": "#2f3132",
+     "field": "#000000",
+     "hero": "#101213",
+     "hink": "#f4f4f2",
+     "bar": "#7d8285",
+     "soon": "#5f6467",
+     "now": "#ff7a1a",
+     "nav": "#0a0b0c",
+     "undo": "#a34400"
+    }
+   },
+   {
+    "id": "racing-green",
+    "name": "Racing green",
+    "colors": [
+     "#0c2119",
+     "#f3ead0",
+     "#b3400f"
+    ],
+    "vars": {
+     "dark": true,
+     "bg": "#0c2119",
+     "gink": "#f3edd8",
+     "gdim": "#a8bcae",
+     "card": "#15332a",
+     "hi": "#21473b",
+     "ink": "#f3edd8",
+     "dim": "#a8bcae",
+     "acc": "#f0b429",
+     "on": "#241a00",
+     "link": "#f0b429",
+     "line": "#2b5647",
+     "field": "#0c2119",
+     "hero": "#f3ead0",
+     "hink": "#12291f",
+     "bar": "#6d7a63",
+     "soon": "#9c9f86",
+     "now": "#b3400f",
+     "nav": "#0f281f",
+     "undo": "#7d5800"
+    }
+   },
+   {
+    "id": "racing-blue",
+    "name": "Racing blue",
+    "colors": [
+     "#ffffff",
+     "#12407a",
+     "#ffb627"
+    ],
+    "vars": {
+     "dark": false,
+     "bg": "#ffffff",
+     "gink": "#0f2542",
+     "gdim": "#56657a",
+     "card": "#f0f3f8",
+     "hi": "#dbe3ee",
+     "ink": "#0f2542",
+     "dim": "#526178",
+     "acc": "#12407a",
+     "on": "#ffffff",
+     "link": "#12407a",
+     "line": "#d6deea",
+     "field": "#ffffff",
+     "hero": "#12407a",
+     "hink": "#ffffff",
+     "bar": "#8fb1dc",
+     "soon": "#6f93c4",
+     "now": "#ffb627",
+     "nav": "#ffffff",
+     "undo": "#ffc861"
+    }
+   },
+   {
+    "id": "copper",
+    "name": "Copper",
+    "colors": [
+     "#1d1512",
+     "#d98a5b",
+     "#ffd9a8"
+    ]
+   },
+   {
+    "id": "ice",
+    "name": "Ice",
+    "colors": [
+     "#0b1a24",
+     "#d6f1fb",
+     "#0a6f96"
+    ]
+   },
+   {
+    "id": "lemon",
+    "name": "Lemon",
+    "colors": [
+     "#fffbe0",
+     "#ffe04a",
+     "#c22a1c"
+    ]
+   },
+   {
+    "id": "steel",
+    "name": "Steel",
+    "colors": [
+     "#e8eaed",
+     "#30363d",
+     "#58c4ff"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ring",
+  "name": "Month ring",
+  "about": "A dot for each day until payday",
+  "font": "Lexend",
+  "weight": 600,
+  "r": 30,
+  "rs": 20,
+  "pill": 22,
+  "icons": "mingcute",
+  "nav": "round",
+  "enter": [
+   "pop",
+   500,
+   60
+  ],
+  "drift": "rise",
+  "seeds": [
+   "Background",
+   "Centre",
+   "Today"
+  ],
+  "palettes": [
+   {
+    "id": "midnight",
+    "name": "Midnight",
+    "colors": [
+     "#0e1626",
+     "#ffcf5c",
+     "#ff7396"
+    ],
+    "vars": {
+     "dark": true,
+     "bg": "#0e1626",
+     "gink": "#eef3ff",
+     "gdim": "#a8b5cf",
+     "card": "#18233a",
+     "hi": "#25334f",
+     "ink": "#eef3ff",
+     "dim": "#a8b5cf",
+     "acc": "#ff7396",
+     "on": "#33000f",
+     "link": "#8cc0ff",
+     "line": "#2d3c5b",
+     "field": "#0e1626",
+     "hero": "#ffcf5c",
+     "hink": "#22180a",
+     "bar": "#6cadff",
+     "soon": "#47689a",
+     "now": "#ff7396",
+     "nav": "#121c30",
+     "undo": "#a3234a",
+     "open": "#18233a"
+    }
+   },
+   {
+    "id": "mango",
+    "name": "Mango",
+    "colors": [
+     "#ffe9b8",
+     "#ff8f3f",
+     "#0b7a70"
+    ],
+    "vars": {
+     "dark": false,
+     "bg": "#ffe9b8",
+     "gink": "#3d1a00",
+     "gdim": "#70491c",
+     "card": "#ffffff",
+     "hi": "#ffefcc",
+     "ink": "#3d1a00",
+     "dim": "#75522e",
+     "acc": "#0b7a70",
+     "on": "#ffffff",
+     "link": "#0a655d",
+     "line": "#f0dfba",
+     "field": "#ffffff",
+     "hero": "#ff8f3f",
+     "hink": "#3d1a00",
+     "bar": "#9a4412",
+     "soon": "#d29a4f",
+     "now": "#0b7a70",
+     "nav": "#ffffff",
+     "undo": "#ffb77f",
+     "open": "#fff8e6"
+    }
+   },
+   {
+    "id": "rose",
+    "name": "Rose",
+    "colors": [
+     "#ffdfe2",
+     "#c81f3a",
+     "#2438b8"
+    ],
+    "vars": {
+     "dark": false,
+     "bg": "#ffdfe2",
+     "gink": "#3a0914",
+     "gdim": "#7a3a48",
+     "card": "#ffffff",
+     "hi": "#ffeef0",
+     "ink": "#3a0914",
+     "dim": "#7d4552",
+     "acc": "#2438b8",
+     "on": "#ffffff",
+     "link": "#2438b8",
+     "line": "#f3d5d9",
+     "field": "#ffffff",
+     "hero": "#c81f3a",
+     "hink": "#ffffff",
+     "bar": "#8c1830",
+     "soon": "#d98895",
+     "now": "#2438b8",
+     "nav": "#ffffff",
+     "undo": "#ffa3b0",
+     "open": "#fff4f5"
+    }
+   },
+   {
+    "id": "sky",
+    "name": "Sky",
+    "colors": [
+     "#c9e6ff",
+     "#ffe15c",
+     "#ff5f8f"
+    ],
+    "vars": {
+     "dark": false,
+     "bg": "#c9e6ff",
+     "gink": "#0b2540",
+     "gdim": "#34536f",
+     "card": "#ffffff",
+     "hi": "#dcefff",
+     "ink": "#0b2540",
+     "dim": "#4a6078",
+     "acc": "#ff5f8f",
+     "on": "#33000f",
+     "link": "#0b4fae",
+     "line": "#d5e4f1",
+     "field": "#ffffff",
+     "hero": "#ffe15c",
+     "hink": "#0b2540",
+     "bar": "#0b4fae",
+     "soon": "#5e98c9",
+     "now": "#ff5f8f",
+     "nav": "#ffffff",
+     "undo": "#ffe15c",
+     "open": "#eef7ff"
+    }
+   },
+   {
+    "id": "forest",
+    "name": "Forest",
+    "colors": [
+     "#10231a",
+     "#8fdc9a",
+     "#ffb04a"
+    ]
+   },
+   {
+    "id": "lagoon",
+    "name": "Lagoon",
+    "colors": [
+     "#d9f5f0",
+     "#0c7c78",
+     "#e2542f"
+    ]
+   },
+   {
+    "id": "berry",
+    "name": "Berry",
+    "colors": [
+     "#2b0f1f",
+     "#ff7aa8",
+     "#ffd166"
+    ]
+   },
+   {
+    "id": "mono",
+    "name": "Mono",
+    "colors": [
+     "#f5f5f5",
+     "#1c1c1c",
+     "#e5432d"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chai",
+  "name": "Chai glass",
+  "about": "The glass empties as you spend",
+  "font": "Baloo 2",
+  "weight": 700,
+  "r": 26,
+  "rs": 18,
+  "pill": 22,
+  "icons": "solar",
+  "nav": "round",
+  "enter": [
+   "pour",
+   600,
+   80
+  ],
+  "drift": "rise",
+  "seeds": [
+   "Background",
+   "Card",
+   "Tea"
+  ],
+  "palettes": [
+   {
+    "id": "tapri",
+    "name": "Tapri",
+    "colors": [
+     "#fff1dc",
+     "#7a2e12",
+     "#ffb25c"
+    ]
+   },
+   {
+    "id": "adrak",
+    "name": "Adrak",
+    "colors": [
+     "#1f120b",
+     "#f0d9b8",
+     "#b4531a"
+    ]
+   },
+   {
+    "id": "elaichi",
+    "name": "Elaichi",
+    "colors": [
+     "#eef5e4",
+     "#2f5d3a",
+     "#ffc879"
+    ]
+   },
+   {
+    "id": "kulhad",
+    "name": "Kulhad",
+    "colors": [
+     "#2a1711",
+     "#c4643c",
+     "#ffe2b8"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "metro",
+  "name": "Metro line",
+  "about": "Each day is a station on the way to payday",
+  "font": "DM Sans",
+  "weight": 700,
+  "r": 14,
+  "rs": 10,
+  "pill": 10,
+  "icons": "tabler",
+  "nav": "line",
+  "enter": [
+   "arrive",
+   500,
+   70
+  ],
+  "drift": "pass",
+  "seeds": [
+   "Background",
+   "Map",
+   "Line"
+  ],
+  "palettes": [
+   {
+    "id": "blue-line",
+    "name": "Blue line",
+    "colors": [
+     "#eceff3",
+     "#ffffff",
+     "#0057d9"
+    ]
+   },
+   {
+    "id": "night-train",
+    "name": "Night train",
+    "colors": [
+     "#0b0f18",
+     "#151c2b",
+     "#ffd23f"
+    ]
+   },
+   {
+    "id": "red-line",
+    "name": "Red line",
+    "colors": [
+     "#ffffff",
+     "#b5122b",
+     "#ffe45c"
+    ]
+   },
+   {
+    "id": "aqua-line",
+    "name": "Aqua line",
+    "colors": [
+     "#e2f6f4",
+     "#063d44",
+     "#37e0c8"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "battery",
+  "name": "Battery",
+  "about": "Today’s money as charge left",
+  "font": "Space Grotesk",
+  "weight": 600,
+  "r": 18,
+  "rs": 12,
+  "pill": 12,
+  "icons": "material",
+  "nav": "flat",
+  "enter": [
+   "charge",
+   450,
+   80
+  ],
+  "drift": "blink",
+  "seeds": [
+   "Background",
+   "Card",
+   "Charge"
+  ],
+  "palettes": [
+   {
+    "id": "charged",
+    "name": "Charged",
+    "colors": [
+     "#101312",
+     "#1b211f",
+     "#6fdc8c"
+    ]
+   },
+   {
+    "id": "low",
+    "name": "Low power",
+    "colors": [
+     "#ffffff",
+     "#101010",
+     "#ff5a3d"
+    ]
+   },
+   {
+    "id": "volt",
+    "name": "Volt",
+    "colors": [
+     "#f1f2ff",
+     "#2b2fd0",
+     "#e9f56b"
+    ]
+   },
+   {
+    "id": "cool",
+    "name": "Cool",
+    "colors": [
+     "#e8f0f7",
+     "#1d4e6f",
+     "#ffd15c"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "calendar",
+  "name": "Calendar",
+  "about": "A darker day is a costlier day",
+  "font": "Nunito",
+  "weight": 800,
+  "r": 24,
+  "rs": 14,
+  "pill": 22,
+  "icons": "mingcute",
+  "nav": "round",
+  "enter": [
+   "page",
+   550,
+   80
+  ],
+  "drift": "rise",
+  "seeds": [
+   "Background",
+   "Page",
+   "Marks"
+  ],
+  "palettes": [
+   {
+    "id": "paper",
+    "name": "Paper",
+    "colors": [
+     "#efeeea",
+     "#ffffff",
+     "#d6392b"
+    ]
+   },
+   {
+    "id": "ink",
+    "name": "Ink",
+    "colors": [
+     "#14161c",
+     "#1f232d",
+     "#ff9d5c"
+    ]
+   },
+   {
+    "id": "leaf",
+    "name": "Leaf",
+    "colors": [
+     "#e3eedb",
+     "#ffffff",
+     "#2f7d46"
+    ]
+   },
+   {
+    "id": "jamun",
+    "name": "Jamun",
+    "colors": [
+     "#221430",
+     "#f6ecff",
+     "#7b2f9f"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "moon",
+  "name": "Moon",
+  "about": "A full moon that wanes as you spend",
+  "font": "Fraunces",
+  "weight": 600,
+  "r": 26,
+  "rs": 16,
+  "pill": 22,
+  "icons": "iconoir",
+  "nav": "glow",
+  "enter": [
+   "glowin",
+   900,
+   110
+  ],
+  "drift": "blink",
+  "seeds": [
+   "Background",
+   "Night sky",
+   "Moon"
+  ],
+  "palettes": [
+   {
+    "id": "clear-night",
+    "name": "Clear night",
+    "colors": [
+     "#070a16",
+     "#101735",
+     "#f6edc9"
+    ]
+   },
+   {
+    "id": "eclipse",
+    "name": "Eclipse",
+    "colors": [
+     "#120807",
+     "#2b0f0c",
+     "#ff8a5c"
+    ]
+   },
+   {
+    "id": "frost",
+    "name": "Frost",
+    "colors": [
+     "#dfe8f2",
+     "#24405f",
+     "#ffffff"
+    ]
+   },
+   {
+    "id": "jade",
+    "name": "Jade",
+    "colors": [
+     "#06140f",
+     "#0d2f26",
+     "#c8f2d8"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "trail",
+  "name": "Trail",
+  "about": "Your month as a climb, against the planned path",
+  "font": "Bitter",
+  "weight": 700,
+  "r": 12,
+  "rs": 8,
+  "pill": 10,
+  "icons": "phosphor",
+  "nav": "line",
+  "enter": [
+   "climb",
+   550,
+   80
+  ],
+  "drift": "drift",
+  "seeds": [
+   "Background",
+   "Mountain",
+   "Path"
+  ],
+  "palettes": [
+   {
+    "id": "pine",
+    "name": "Pine",
+    "colors": [
+     "#edf1ea",
+     "#21453a",
+     "#ffb545"
+    ]
+   },
+   {
+    "id": "snowline",
+    "name": "Snowline",
+    "colors": [
+     "#d5e5f1",
+     "#ffffff",
+     "#d8431f"
+    ]
+   },
+   {
+    "id": "volcano",
+    "name": "Volcano",
+    "colors": [
+     "#170d0d",
+     "#3a1714",
+     "#ff7b3a"
+    ]
+   },
+   {
+    "id": "sahyadri",
+    "name": "Sahyadri",
+    "colors": [
+     "#10211c",
+     "#cfe3c0",
+     "#8a3b12"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "coins",
+  "name": "Coin stacks",
+  "about": "Coins leave the pile as you spend",
+  "font": "Rubik",
+  "weight": 700,
+  "r": 22,
+  "rs": 14,
+  "pill": 22,
+  "icons": "remix",
+  "nav": "dock",
+  "enter": [
+   "drop",
+   600,
+   80
+  ],
+  "drift": "flip",
+  "seeds": [
+   "Background",
+   "Table",
+   "Coins"
+  ],
+  "palettes": [
+   {
+    "id": "treasury",
+    "name": "Treasury",
+    "colors": [
+     "#14233f",
+     "#1f3560",
+     "#f3c14b"
+    ]
+   },
+   {
+    "id": "copper-coin",
+    "name": "Copper",
+    "colors": [
+     "#f7e7dc",
+     "#ffffff",
+     "#b8562b"
+    ]
+   },
+   {
+    "id": "silver",
+    "name": "Silver",
+    "colors": [
+     "#17191d",
+     "#2a2e35",
+     "#cfd6df"
+    ]
+   },
+   {
+    "id": "mint",
+    "name": "Mint",
+    "colors": [
+     "#dff3ea",
+     "#0f5a45",
+     "#ffe08a"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poster",
+  "name": "Poster",
+  "about": "One huge number and nothing extra",
+  "font": "Archivo",
+  "weight": 800,
+  "r": 0,
+  "rs": 0,
+  "pill": 0,
+  "icons": "tabler",
+  "nav": "flat",
+  "enter": [
+   "wipe",
+   450,
+   60
+  ],
+  "drift": "pass",
+  "seeds": [
+   "Background",
+   "Poster",
+   "Mark"
+  ],
+  "palettes": [
+   {
+    "id": "signal",
+    "name": "Signal",
+    "colors": [
+     "#ffffff",
+     "#ff4a2b",
+     "#111111"
+    ]
+   },
+   {
+    "id": "cobalt",
+    "name": "Cobalt",
+    "colors": [
+     "#f2efe6",
+     "#1733c9",
+     "#ffe14d"
+    ]
+   },
+   {
+    "id": "blackout",
+    "name": "Blackout",
+    "colors": [
+     "#000000",
+     "#141414",
+     "#ffffff"
+    ]
+   },
+   {
+    "id": "lime",
+    "name": "Lime",
+    "colors": [
+     "#f7f7f2",
+     "#dff04f",
+     "#161616"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "garden",
+  "name": "Garden",
+  "about": "A green leaf for each day within your amount",
+  "font": "Quicksand",
+  "weight": 700,
+  "r": 30,
+  "rs": 20,
+  "pill": 22,
+  "icons": "solar",
+  "nav": "round",
+  "enter": [
+   "grow",
+   600,
+   80
+  ],
+  "drift": "fall",
+  "seeds": [
+   "Background",
+   "Bed",
+   "Dry leaf"
+  ],
+  "palettes": [
+   {
+    "id": "balcony",
+    "name": "Balcony",
+    "colors": [
+     "#eef4e2",
+     "#ffffff",
+     "#c65a1e"
+    ]
+   },
+   {
+    "id": "night-garden",
+    "name": "Night garden",
+    "colors": [
+     "#0c1a13",
+     "#14291f",
+     "#ffb95e"
+    ]
+   },
+   {
+    "id": "terracotta",
+    "name": "Terracotta",
+    "colors": [
+     "#fbe6da",
+     "#8f3a22",
+     "#ffe0a3"
+    ]
+   },
+   {
+    "id": "after-rain",
+    "name": "After rain",
+    "colors": [
+     "#cfe6df",
+     "#0f4c45",
+     "#ffd25e"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "soft",
+  "name": "Soft 3D",
+  "about": "A clay tree. Each spend dries some leaves",
+  "font": "Poppins",
+  "weight": 600,
+  "r": 28,
+  "rs": 18,
+  "pill": 22,
+  "icons": "solar",
+  "nav": "round",
+  "enter": [
+   "grow",
+   700,
+   90
+  ],
+  "drift": "fall",
+  "seeds": [
+   "Background",
+   "Sky",
+   "Leaves"
+  ],
+  "palettes": [
+   {
+    "id": "spring",
+    "name": "Spring",
+    "colors": [
+     "#e6f3ea",
+     "#ffffff",
+     "#2f7d24"
+    ]
+   },
+   {
+    "id": "blossom",
+    "name": "Blossom",
+    "colors": [
+     "#ffe6ee",
+     "#fff6f8",
+     "#cf3f72"
+    ]
+   },
+   {
+    "id": "lagoon",
+    "name": "Lagoon",
+    "colors": [
+     "#dcf2f2",
+     "#ffffff",
+     "#0f8078"
+    ]
+   },
+   {
+    "id": "firefly",
+    "name": "Firefly",
+    "colors": [
+     "#0c1411",
+     "#16241d",
+     "#86d85e"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "glossy",
+  "name": "Glossy garden",
+  "about": "Shiny leaves that dry as you spend",
+  "font": "Signika",
+  "weight": 600,
+  "r": 20,
+  "rs": 14,
+  "pill": 14,
+  "icons": "phosphor",
+  "nav": "glow",
+  "enter": [
+   "sprout",
+   600,
+   80
+  ],
+  "drift": "fall",
+  "seeds": [
+   "Background",
+   "Sky",
+   "Leaves"
+  ],
+  "palettes": [
+   {
+    "id": "monsoon",
+    "name": "Monsoon",
+    "colors": [
+     "#e6f0da",
+     "#f4faeb",
+     "#2f7a1f"
+    ]
+   },
+   {
+    "id": "gulmohar",
+    "name": "Gulmohar",
+    "colors": [
+     "#ffeee2",
+     "#fffaf4",
+     "#c93217"
+    ]
+   },
+   {
+    "id": "jacaranda",
+    "name": "Jacaranda",
+    "colors": [
+     "#eae6fa",
+     "#fbfaff",
+     "#6549c9"
+    ]
+   },
+   {
+    "id": "night-rain",
+    "name": "Night rain",
+    "colors": [
+     "#0d1410",
+     "#1a2719",
+     "#a9dd4e"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "paper",
+  "name": "Paper craft",
+  "about": "Folded leaves that dry as you spend",
+  "font": "Bricolage Grotesque",
+  "weight": 700,
+  "r": 8,
+  "rs": 6,
+  "pill": 6,
+  "icons": "tabler",
+  "nav": "line",
+  "enter": [
+   "unfold",
+   600,
+   85
+  ],
+  "drift": "drift",
+  "seeds": [
+   "Background",
+   "Wall",
+   "Leaves"
+  ],
+  "palettes": [
+   {
+    "id": "marigold",
+    "name": "Marigold",
+    "colors": [
+     "#fff1c9",
+     "#ffc21f",
+     "#2c6a2a"
+    ]
+   },
+   {
+    "id": "brick",
+    "name": "Brick",
+    "colors": [
+     "#fbe6da",
+     "#e07a4c",
+     "#1c554a"
+    ]
+   },
+   {
+    "id": "festival",
+    "name": "Festival",
+    "colors": [
+     "#0f1533",
+     "#2b3a8c",
+     "#ffb03a"
+    ]
+   },
+   {
+    "id": "guava",
+    "name": "Guava",
+    "colors": [
+     "#ffe8ec",
+     "#ff9fac",
+     "#12604f"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "layered",
+  "name": "Layered paper",
+  "about": "Paper sheets that dry as you spend",
+  "font": "Figtree",
+  "weight": 800,
+  "r": 32,
+  "rs": 20,
+  "pill": 22,
+  "icons": "remix",
+  "nav": "dock",
+  "enter": [
+   "layin",
+   650,
+   80
+  ],
+  "drift": "pass",
+  "seeds": [
+   "Background",
+   "Wall",
+   "Leaves"
+  ],
+  "palettes": [
+   {
+    "id": "sage",
+    "name": "Sage",
+    "colors": [
+     "#e2f2e4",
+     "#b9dfba",
+     "#2a7448"
+    ]
+   },
+   {
+    "id": "peach",
+    "name": "Peach",
+    "colors": [
+     "#fff0e6",
+     "#ffd2b5",
+     "#b8492f"
+    ]
+   },
+   {
+    "id": "lilac",
+    "name": "Lilac",
+    "colors": [
+     "#efe9fb",
+     "#d6c8f2",
+     "#5c42ad"
+    ]
+   },
+   {
+    "id": "deep-sea",
+    "name": "Deep sea",
+    "colors": [
+     "#0a1820",
+     "#153544",
+     "#5fd0b5"
+    ]
+   }
+  ]
+ }
+]
