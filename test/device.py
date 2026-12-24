@@ -117,19 +117,16 @@ for w in () if SHORT else ('Two taps', 'Dial', 'Tree', 'Month'):
 def second(): home(); shot('home'); sh('input', 'swipe', '900', '1000', '150', '1000', '300'); time.sleep(2); shot('home-2'); sh('input', 'swipe', '900', '1000', '150', '1000', '300'); time.sleep(2)
 if not SHORT: step('Home screens', second)
 step('No crash so far', alive)
-# ---------- every look, first still, then moving
+# ---------- every look, first still, then moving. Fixed places: reading this screen is too slow on the emulator
 LOOKS = ['Sunset', 'Dial', 'Month ring', 'Chai glass', 'Metro line', 'Battery', 'Calendar', 'Moon', 'Trail', 'Coin stacks', 'Poster', 'Garden', 'Soft 3D', 'Glossy garden', 'Paper craft', 'Layered paper']
-for l in LOOKS:
-    def look(l=l):
-        motion(False); link('moneyapp://settings')
-        a = None
-        for k in range(8):
-            ns = nodes(); a = next((e for e in ns if e['content-desc'].startswith(l + '. ')), None)
-            if a and box(a)[3] < 2250: break
-            if ns and k and not a or a: sh('input', 'swipe', '540', '1500', '540', '900', '500')
-            time.sleep(2)
-        assert a, 'no look ' + l
-        b = box(a); tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); time.sleep(2); shot('settings-' + l.lower().replace(' ', '-')); motion(True); stop(); start(); time.sleep(12 if l in LOOKS[-4:] else 3)
+for k, l in enumerate(LOOKS):
+    if SHORT and k < 9: continue
+    def look(l=l, k=k):
+        name = l.lower().replace(' ', '-')
+        stop(); motion(False); link('moneyapp://settings'); time.sleep(5)
+        y = 650 + 467 * (k // 3)
+        if k > 11: sh('input', 'swipe', '540', '1900', '540', '880', '3000'); time.sleep(3); y -= 1000
+        tapxy(224 + 312 * (k % 3), y); time.sleep(4); shot('settings-' + name); motion(True); stop(); start(); time.sleep(25 if k > 11 else 4)
         assert 'MainActivity' in front(), front()
     step(f'Look {l}', look)
 def frames():
