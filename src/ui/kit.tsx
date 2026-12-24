@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -746,10 +747,19 @@ export function Two({ children }: Kids) {
 export function Toast({ bottom }: { bottom: number }) {
   const { c, t } = useApp(),
     x = useToast(),
-    i = useSafeAreaInsets();
+    i = useSafeAreaInsets(),
+    [keys, setKeys] = useState(() => Keyboard.metrics?.()?.height ?? 0);
+  // The keyboard lies over the page, so the message moves above it.
+  useEffect(() => {
+    const a = [
+      Keyboard.addListener('keyboardDidShow', (e) => setKeys(e.endCoordinates.height)),
+      Keyboard.addListener('keyboardDidHide', () => setKeys(0)),
+    ];
+    return () => a.forEach((k) => k.remove());
+  }, []);
   useEffect(() => {
     if (!x) return;
-    const f = setTimeout(() => hideToast(x.id), 5000);
+    const f = setTimeout(() => hideToast(x.id), 7000);
     return () => clearTimeout(f);
   }, [x?.id]);
   if (!x) return null;
@@ -759,7 +769,7 @@ export function Toast({ bottom }: { bottom: number }) {
         position: 'absolute',
         left: 16,
         right: 16,
-        bottom: bottom + i.bottom,
+        bottom: (keys ? keys + 12 : bottom) + i.bottom,
         maxWidth: 528,
         alignSelf: 'center',
         backgroundColor: c.ink,

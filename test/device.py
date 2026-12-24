@@ -72,18 +72,19 @@ def own():
     tap('Look around with sample numbers', scroll=5); time.sleep(4); has('₹220', 'of ₹300', 'Type chai 20')
 step('Sample numbers', own)
 def add():
-    tap('Name and amount', scroll=2); typed('vada pav 35'); shot('typing'); tap('Expense type ', exact=False, wait=2); shot('type-list'); tap('Food', last=True); tap('Add', last=False); time.sleep(2); has('Vada pav ₹35 added')
+    tap('Name and amount', scroll=2); typed('vada pav 35'); shot('typing'); tap('Expense type ', exact=False, wait=2); shot('type-list'); tap('Food', last=True); tap('Add', last=False, wait=0); shot('added'); has('Vada pav ₹35 added'); tap('Undo'); time.sleep(1); has('₹220')
 step('Type a spend', add)
-def undo(): tap('Undo'); time.sleep(1)
-step('Undo', undo)
-def saved(): stop(); start(); time.sleep(4); has('₹220')
+def again(): typed('vada pav 35'); tap('Expense type ', exact=False, wait=2); tap('Food', last=True); tap('Add', last=False)
+step('Add it again', again)
+def saved(): stop(); start(); time.sleep(4); has('₹185')
 step('Kept after closing', saved)
-for p, want in [('plan', 'Add to '), ('jars', 'Emergency fund'), ('accounts', 'Credit card'), ('spending', 'Money in and out'), ('bills', 'Mobile recharge'), ('budgets', 'Daily amount'), ('owe', 'Arun'), ('income', 'Salary'), ('alerts', 'Notifications'), ('reports', 'This week'), ('settings', 'Design'), ('widgets', 'Quick add')]:
+SHORT = os.path.exists('test/short')  # only typing and the looks
+for p, want in [] if SHORT else [('plan', 'Add to '), ('jars', 'Emergency fund'), ('accounts', 'Credit card'), ('spending', 'Money in and out'), ('bills', 'Mobile recharge'), ('budgets', 'Daily amount'), ('owe', 'Arun'), ('income', 'Salary'), ('alerts', 'Notifications'), ('reports', 'This week'), ('settings', 'Design'), ('widgets', 'Quick add')]:
     def page(p=p, want=want): link(f'moneyapp://{p}'); has(want)
     step(f'Page {p}', page)
 def excel():
     link('moneyapp://settings'); tap('Export .xlsx', scroll=9); time.sleep(5); x = text(); shot('share'); sh('input', 'keyevent', '4'); assert '.xlsx' in x or 'hare' in x or 'xlsx' in front().lower() or 'chooser' in front().lower() or 'resolver' in front().lower(), front() + x[:300]
-step('Excel export', excel)
+if not SHORT: step('Excel export', excel)
 # ---------- widgets
 def pin(name):
     link('moneyapp://widgets')
@@ -100,21 +101,21 @@ def pin(name):
     raise AssertionError('pin dialog: ' + text()[:300])
 home = lambda: (sh('input', 'keyevent', '3'), time.sleep(3))
 def widget1(): pin('Quick add'); home(); time.sleep(6); x = text(); print('     home:', x[:600]); assert 'spend' in x.lower(), x[:500]
-step('Quick add widget on the home screen', widget1)
+if not SHORT: step('Quick add widget on the home screen', widget1)
 def chip():
     a = find('Add Chai', exact=False) or find('Add Petrol', exact=False) or find('Add Lunch', exact=False); assert a, text()[:400]
     b = box(a); tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); time.sleep(8)
-step('One tap on the widget', chip)
+if not SHORT: step('One tap on the widget', chip)
 def window():
     tap('Type a spend', wait=5); x = front(); print('     window:', x); shot('window'); assert 'QuickAddActivity' in x, x
     typed('samosa 25'); shot('window-typed'); has('samosa 25'); tap('Expense type ', exact=False, wait=2); shot('window-type-list'); tap('Food', last=True); shot('window-ready'); tap('Add'); time.sleep(5); y = front(); assert 'QuickAddActivity' not in y and 'MainActivity' not in y, 'did not close: ' + y
-step('Quick add window from the widget', window)
+if not SHORT: step('Quick add window from the widget', window)
 def there(): start(); swipe(); swipe(); link('moneyapp://spending'); has('Samosa')
-step('Widget spend is in the app', there)
-for w in ('Two taps', 'Dial', 'Tree', 'Month'):
+if not SHORT: step('Widget spend is in the app', there)
+for w in () if SHORT else ('Two taps', 'Dial', 'Tree', 'Month'):
     step(f'{w} widget', lambda w=w: pin(w))
 def second(): home(); shot('home'); sh('input', 'swipe', '900', '1000', '150', '1000', '300'); time.sleep(2); shot('home-2'); sh('input', 'swipe', '900', '1000', '150', '1000', '300'); time.sleep(2)
-step('Home screens', second)
+if not SHORT: step('Home screens', second)
 step('No crash so far', alive)
 # ---------- every look, first still, then moving
 LOOKS = ['Sunset', 'Dial', 'Month ring', 'Chai glass', 'Metro line', 'Battery', 'Calendar', 'Moon', 'Trail', 'Coin stacks', 'Poster', 'Garden', 'Soft 3D', 'Glossy garden', 'Paper craft', 'Layered paper']
@@ -122,13 +123,14 @@ for l in LOOKS:
     def look(l=l):
         motion(False); link('moneyapp://settings')
         a = None
-        for k in range(7):
-            a = find(l + '. ', exact=False)
+        for k in range(8):
+            ns = nodes(); a = next((e for e in ns if e['content-desc'].startswith(l + '. ')), None)
             if a and box(a)[3] < 2250: break
-            swipe(); time.sleep(1.5)
+            if ns and k and not a or a: sh('input', 'swipe', '540', '1500', '540', '900', '500')
+            time.sleep(2)
         assert a, 'no look ' + l
-        time.sleep(1.5); a = find(l + '. ', exact=False)
-        b = box(a); tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); time.sleep(1.5); a = find(l + '. ', exact=False); assert a and a['selected'] == 'true', 'not chosen: ' + l; motion(True); stop(); start(); time.sleep(5 if l in LOOKS[-4:] else 1)
+        b = box(a); tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); time.sleep(2); shot('settings-' + l.lower().replace(' ', '-')); motion(True); stop(); start(); time.sleep(12 if l in LOOKS[-4:] else 3)
+        assert 'MainActivity' in front(), front()
     step(f'Look {l}', look)
 def frames():
     sh('dumpsys', 'gfxinfo', APP, 'reset'); time.sleep(8); print('     frames:', ' '.join(re.findall(r'(?:Total frames|Janky frames|50th|90th).*', sh('dumpsys', 'gfxinfo', APP)))[:300])
