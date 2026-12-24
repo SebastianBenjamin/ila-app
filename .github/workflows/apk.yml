@@ -1,4 +1,4 @@
-# Builds an installable APK after every push to main. Or by hand: Actions, "Build APK", Run workflow. Download "ila-apk" from the finished run.
+# Builds an installable APK after every push to main. Or by hand: Actions, "Build APK", Run workflow. The APK is then under Releases, ready to open on a phone.
 name: Build APK
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     branches: [main]
     paths-ignore: ['**.md']
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -24,3 +24,14 @@ jobs:
         working-directory: android
       - uses: actions/upload-artifact@v4
         with: { name: ila-apk, path: android/app/build/outputs/apk/release/app-release.apk, if-no-files-found: error }
+      - name: Put it under Releases
+        run: |
+          mv android/app/build/outputs/apk/release/app-release.apk ila.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest ila.apk --target "$GITHUB_SHA" --title "Ila" --notes "Newest build. Open this page on the phone and tap ila.apk."
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Keep a copy on its own branch
+        run: |
+          mkdir copy && cp ila.apk copy/ && cd copy && git init -q -b apk . && git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "APK of $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" apk

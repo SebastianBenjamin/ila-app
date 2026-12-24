@@ -11,7 +11,7 @@ Expo Go will not work, because the widgets and the quick add window are native c
     npm install
     npx expo run:android --variant release
 
-**B. With GitHub, nothing to install.** Put this folder in a private repository. Open Actions, choose "Build APK", then Run workflow. Download `ila-apk` from the finished run and open it on the phone.
+**B. With GitHub, nothing to install.** Put this folder in a private repository. Every push to `main` builds the APK. When it is done, open the repository's Releases page on the phone and tap `ila.apk`.
 
 **C. With Expo's build service.** Needs a free Expo account.
 
