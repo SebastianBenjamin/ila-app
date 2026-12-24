@@ -1,7 +1,7 @@
 // The Today picture of each look. All of them carry the same numbers.
 import { router } from 'expo-router';
-import React, { useState } from 'react';
-import { Image, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Image, Keyboard, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedProps, useAnimatedStyle, SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { rs, sum } from '../core/calc';
@@ -340,17 +340,18 @@ function Metro(p: P) {
     ys = stops.map(Y),
     go = useFollow(v.index, 0, 1200),
     slow = useSlow(2000);
-  const block = (dx: number, dy: number, w: number, h: number, r: number) => {
+  // The moving values are handed in, so that Reanimated sees that the train depends on them.
+  const block = (at: number, sway: number, dx: number, dy: number, w: number, h: number, r: number) => {
     'worklet';
-    const x = interpolate(go.value, stops, xs) + dx + 4 * slow.value,
-      y = interpolate(go.value, stops, ys) + dy;
+    const x = interpolate(at, stops, xs) + dx + 4 * sway,
+      y = interpolate(at, stops, ys) + dy;
     return {
       d: `M${x + r} ${y}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - 2 * r}q0 ${r} ${-r} ${r}h${2 * r - w}q${-r} 0 ${-r} ${-r}v${2 * r - h}q0 ${-r} ${r} ${-r}Z`,
     };
   };
-  const body = useAnimatedProps(() => block(-15, -12, 30, 24, 7)),
-    w1 = useAnimatedProps(() => block(-10, -7, 8, 8, 2)),
-    w2 = useAnimatedProps(() => block(2, -7, 8, 8, 2));
+  const body = useAnimatedProps(() => block(go.value, slow.value, -15, -12, 30, 24, 7)),
+    w1 = useAnimatedProps(() => block(go.value, slow.value, -10, -7, 8, 8, 2)),
+    w2 = useAnimatedProps(() => block(go.value, slow.value, 2, -7, 8, 8, 2));
   return (
     <View style={css2.pad}>
       <Top text={word(p.a)} color={c.hink} />
@@ -814,12 +815,21 @@ function bunches(a: App) {
 }
 function Tree({ a }: P) {
   const { c, v, t, s } = a,
-    { open, focused } = useStage(),
+    { open, focused, away } = useStage(),
+    [typing, setTyping] = useState(false),
     [say, setSay] = useState(''),
     [failed, setFailed] = useState(false),
     still = !useMotion(),
     b = bunches(a),
     month = s.design.tree === 'month';
+  // The tree rests while the keyboard is up or it is scrolled out of view. That keeps typing quick and saves battery.
+  useEffect(() => {
+    const l = [
+      Keyboard.addListener('keyboardDidShow', () => setTyping(true)),
+      Keyboard.addListener('keyboardDidHide', () => setTyping(false)),
+    ];
+    return () => l.forEach(x => x.remove());
+  }, []);
   const n = v.spends.length,
     note =
       say ||
@@ -839,7 +849,17 @@ function Tree({ a }: P) {
           />
         ) : (
           <TreeFrame
-            message={{ id: t.look.id, colors: t.colors, first: t.first, list: b.list, over: b.over, month, still, shown: focused, open }}
+            message={{
+              id: t.look.id,
+              colors: t.colors,
+              first: t.first,
+              list: b.list,
+              over: b.over,
+              month,
+              still,
+              shown: focused && !away && !typing,
+              open,
+            }}
             onMessage={m => {
               if (m.failed) setFailed(true);
               if (m.tell !== undefined) {

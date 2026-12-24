@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -21,7 +21,7 @@ import { rs } from '../core/calc';
 import { addMonths, Day, daysIn, dayOf, periodName, short, today, utc, WEEK, weekday } from '../core/dates';
 import { canUndo, hideToast, takeBack, useToast } from '../store';
 import { iconSvg, IconName } from '../theme/icon-svg';
-import { Ambient, Enter, StageProvider, useFollow, useMotion, useStage } from './motion';
+import { Ambient, Enter, RevealCtx, StageProvider, useFollow, useMotion, useStage } from './motion';
 import { useApp } from './use';
 
 export type Kids = { children?: React.ReactNode };
@@ -508,7 +508,15 @@ export function Page({ title, right, children, tab }: Kids & { title?: string; r
 }
 function Body({ title, right, children, tab }: Kids & { title?: string; right?: React.ReactNode; tab?: boolean }) {
   const { c } = useApp(),
-    i = useSafeAreaInsets();
+    i = useSafeAreaInsets(),
+    { setAway } = useStage(),
+    list = useRef<React.ComponentRef<typeof ScrollView>>(null),
+    y = useRef(0);
+  const reveal = useCallback(
+    (v: React.ComponentRef<typeof View> | null) =>
+      v?.measureInWindow((_x, top) => list.current?.scrollTo({ y: Math.max(0, y.current + top - i.top - 12), animated: true })),
+    [i.top],
+  );
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       {title && (
@@ -518,6 +526,12 @@ function Body({ title, right, children, tab }: Kids & { title?: string; right?: 
       )}
       <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1 }}>
         <ScrollView
+          ref={list}
+          scrollEventThrottle={64}
+          onScroll={e => {
+            y.current = e.nativeEvent.contentOffset.y;
+            setAway(y.current > 440);
+          }}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             paddingTop: i.top + 14,
@@ -549,9 +563,11 @@ function Body({ title, right, children, tab }: Kids & { title?: string; right?: 
               {right}
             </View>
           )}
-          {children}
+          <RevealCtx.Provider value={reveal}>{children}</RevealCtx.Provider>
         </ScrollView>
       </KeyboardAvoidingView>
+      {/* Keeps the clock readable when the page scrolls under it. */}
+      <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: i.top, backgroundColor: c.bg }} />
     </View>
   );
 }

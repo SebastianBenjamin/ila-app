@@ -61,11 +61,14 @@ def stop(): sh('am', 'force-stop', APP); time.sleep(1)
 adb('logcat', '-c'); adb('logcat', '-G', '8M')
 apk = sys.argv[1]
 print(adb('install', '-r', '-g', apk, t=300))
+sh('settings', 'put', 'secure', 'anr_show_background', '0'); sh('settings', 'put', 'global', 'hide_error_dialogs', '1')
+time.sleep(75)  # a freshly started emulator is busy with itself for a while
 motion(False)  # the endless soft motion keeps the screen busy, and the reader of the screen waits for quiet
 def first():
     start(); time.sleep(6); has('What can you spend today?')
 step('First start', first)
 def own():
+    tap('Sunset', scroll=4)  # 3D has no graphics chip here and slows the whole emulator, so the trees come last
     tap('Look around with sample numbers', scroll=5); time.sleep(4); has('₹220', 'of ₹300', 'Type chai 20')
 step('Sample numbers', own)
 def add():
@@ -122,9 +125,10 @@ for l in LOOKS:
         for k in range(7):
             a = find(l + '. ', exact=False)
             if a and box(a)[3] < 2250: break
-            swipe()
+            swipe(); time.sleep(1.5)
         assert a, 'no look ' + l
-        b = box(a); tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); motion(True); stop(); start(); time.sleep(5 if l in LOOKS[-4:] else 1)
+        time.sleep(1.5); a = find(l + '. ', exact=False)
+        b = box(a); tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); time.sleep(1.5); a = find(l + '. ', exact=False); assert a and a['selected'] == 'true', 'not chosen: ' + l; motion(True); stop(); start(); time.sleep(5 if l in LOOKS[-4:] else 1)
     step(f'Look {l}', look)
 def frames():
     sh('dumpsys', 'gfxinfo', APP, 'reset'); time.sleep(8); print('     frames:', ' '.join(re.findall(r'(?:Total frames|Janky frames|50th|90th).*', sh('dumpsys', 'gfxinfo', APP)))[:300])

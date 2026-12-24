@@ -22,14 +22,17 @@ export const useMotion = () => {
   return s.design.motion && !less;
 };
 const LONG = 2400;
-type Stage = { run: SharedValue<number>; open: number; focused: boolean };
+type Stage = { run: SharedValue<number>; open: number; focused: boolean; away: boolean; setAway: (x: boolean) => void };
+// Brings a part of the page to the top, so the keyboard does not cover what belongs to it.
+export const RevealCtx = createContext<((v: React.ComponentRef<typeof View> | null) => void) | null>(null);
 const StageCtx = createContext<Stage | null>(null);
 export function StageProvider({ children }: { children: React.ReactNode }) {
   const focused = useIsFocused(),
     on = useMotion(),
     { t } = useApp(),
     run = useSharedValue(on ? 0 : LONG),
-    [open, setOpen] = useState(0);
+    [open, setOpen] = useState(0),
+    [away, setAway] = useState(false);
   useEffect(() => {
     if (!focused) return;
     setOpen(o => o + 1);
@@ -39,7 +42,7 @@ export function StageProvider({ children }: { children: React.ReactNode }) {
       run.value = withTiming(LONG, { duration: LONG, easing: Easing.linear });
     } else run.value = LONG;
   }, [focused, on, t.look.id]);
-  return <StageCtx.Provider value={{ run, open, focused }}>{children}</StageCtx.Provider>;
+  return <StageCtx.Provider value={{ run, open, focused, away, setAway }}>{children}</StageCtx.Provider>;
 }
 export const useStage = () => useContext(StageCtx)!;
 const clamp = (x: number) => {

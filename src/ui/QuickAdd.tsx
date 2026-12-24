@@ -1,5 +1,5 @@
 // The same quick add in two places: on Today, and in the small window that a widget opens over the home screen.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { addIncome, addLoan, addSpend } from '../core/actions';
 import { habits, primary, rs, spentOn } from '../core/calc';
@@ -8,6 +8,7 @@ import { CATEGORIES, Category, INCOME_KINDS } from '../core/model';
 import { Mode, parse } from '../core/quick';
 import { act } from '../store';
 import { Btn, Check, Chip, css, DateField, Field, Seg, Select, T, Two } from './kit';
+import { RevealCtx } from './motion';
 import { useApp } from './use';
 const HINT: Record<Mode, [string, string]> = {
   spent: ['Type chai 20', 'Or tap one you buy often'],
@@ -25,6 +26,8 @@ export function QuickAdd({ focus, onDone, small }: { focus?: string; onDone?: ()
     [due, setDue] = useState<Day | null>(null),
     [un, setUn] = useState(false),
     input = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const box = useRef<React.ComponentRef<typeof View>>(null),
+    reveal = useContext(RevealCtx);
   useEffect(() => {
     if (!focus) return;
     const f = setTimeout(() => input.current?.focus(), small ? 120 : 400);
@@ -94,7 +97,7 @@ export function QuickAdd({ focus, onDone, small }: { focus?: string; onDone?: ()
     );
   };
   return (
-    <View>
+    <View ref={box} collapsable={false}>
       <Seg<Mode>
         value={m}
         onChange={setMode}
@@ -114,6 +117,7 @@ export function QuickAdd({ focus, onDone, small }: { focus?: string; onDone?: ()
           placeholder={HINT[m][0]}
           accessibilityLabel="Name and amount"
           autoCorrect={false}
+          onFocus={() => setTimeout(() => reveal?.(box.current), 350)}
           returnKeyType="done"
           onSubmitEditing={add}
           submitBehavior="submit"
