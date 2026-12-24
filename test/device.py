@@ -72,7 +72,7 @@ def own():
     tap('Look around with sample numbers', scroll=5); time.sleep(4); has('₹220', 'of ₹300', 'Type chai 20')
 step('Sample numbers', own)
 def add():
-    tap('Name and amount', scroll=2); typed('vada pav 35'); shot('typing'); tap('Expense type ', exact=False, wait=2); shot('type-list'); tap('Food', last=True); tap('Add', last=False, wait=0); shot('added'); has('Vada pav ₹35 added'); tap('Undo'); time.sleep(1); has('₹220')
+    tap('Name and amount', scroll=2); typed('vada pav 35'); shot('typing'); tap('Expense type ', exact=False, wait=2); shot('type-list'); tap('Food', last=True); tap('Add', last=False, wait=0); shot('added'); tapxy(932, 1420); shot('undone'); has('Type chai 20', 'Today: ₹80 spent')  # the message goes after 7 seconds, so no reading of the screen before the tap
 step('Type a spend', add)
 def again(): typed('vada pav 35'); tap('Expense type ', exact=False, wait=2); tap('Food', last=True); tap('Add', last=False)
 step('Add it again', again)
@@ -120,7 +120,7 @@ step('No crash so far', alive)
 # ---------- every look, first still, then moving. Fixed places: reading this screen is too slow on the emulator
 LOOKS = ['Sunset', 'Dial', 'Month ring', 'Chai glass', 'Metro line', 'Battery', 'Calendar', 'Moon', 'Trail', 'Coin stacks', 'Poster', 'Garden', 'Soft 3D', 'Glossy garden', 'Paper craft', 'Layered paper']
 for k, l in enumerate(LOOKS):
-    if SHORT and k < 9: continue
+    if SHORT and k: continue
     def look(l=l, k=k):
         name = l.lower().replace(' ', '-')
         stop(); motion(False); link('moneyapp://settings'); time.sleep(5)
