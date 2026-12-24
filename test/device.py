@@ -69,11 +69,11 @@ def own():
     tap('Look around with sample numbers', scroll=5); time.sleep(4); has('₹220', 'of ₹300', 'Type chai 20')
 step('Sample numbers', own)
 def add():
-    tap('Name and amount', scroll=2); typed('vada pav 35'); shot('typing'); tap('Expense type', exact=False); tap('Food', last=True); tap('Add'); time.sleep(2); has('Vada pav ₹35 added')
+    tap('Name and amount', scroll=2); typed('vada pav 35'); shot('typing'); tap('Expense type ', exact=False, wait=2); shot('type-list'); tap('Food', last=True); tap('Add', last=False); time.sleep(2); has('Vada pav ₹35 added')
 step('Type a spend', add)
 def undo(): tap('Undo'); time.sleep(1)
 step('Undo', undo)
-def saved(): stop(); start(); time.sleep(3); swipe(False); has('₹220')
+def saved(): stop(); start(); time.sleep(4); has('₹220')
 step('Kept after closing', saved)
 for p, want in [('plan', 'Add to '), ('jars', 'Emergency fund'), ('accounts', 'Credit card'), ('spending', 'Money in and out'), ('bills', 'Mobile recharge'), ('budgets', 'Daily amount'), ('owe', 'Arun'), ('income', 'Salary'), ('alerts', 'Notifications'), ('reports', 'This week'), ('settings', 'Design'), ('widgets', 'Quick add')]:
     def page(p=p, want=want): link(f'moneyapp://{p}'); has(want)
@@ -104,7 +104,7 @@ def chip():
 step('One tap on the widget', chip)
 def window():
     tap('Type a spend', wait=5); x = front(); print('     window:', x); shot('window'); assert 'QuickAddActivity' in x, x
-    typed('samosa 25'); shot('window-typed'); has('samosa 25'); tap('Expense type', exact=False); tap('Food', last=True); tap('Add'); time.sleep(5); y = front(); assert 'QuickAddActivity' not in y and 'MainActivity' not in y, 'did not close: ' + y
+    typed('samosa 25'); shot('window-typed'); has('samosa 25'); tap('Expense type ', exact=False, wait=2); shot('window-type-list'); tap('Food', last=True); shot('window-ready'); tap('Add'); time.sleep(5); y = front(); assert 'QuickAddActivity' not in y and 'MainActivity' not in y, 'did not close: ' + y
 step('Quick add window from the widget', window)
 def there(): start(); swipe(); swipe(); link('moneyapp://spending'); has('Samosa')
 step('Widget spend is in the app', there)
@@ -119,7 +119,7 @@ for l in LOOKS:
     def look(l=l):
         motion(False); link('moneyapp://settings')
         a = None
-        for k in range(5):
+        for k in range(7):
             a = find(l + '. ', exact=False)
             if a and box(a)[3] < 2250: break
             swipe()
@@ -138,4 +138,10 @@ for l in log.splitlines():
         k = re.sub(r'^\S+ \S+ +\d+ +\d+ ', '', l)[:260]
         if k not in seen and len(seen) < 60: seen.add(k); print(k)
 print('FAILED:' if fails else 'ALL OK', ', '.join(fails))
+from PIL import Image
+os.makedirs('small', exist_ok=True)
+for f in sorted(os.listdir(OUT)):
+    if f.endswith('.png'):
+        try: Image.open(f'{OUT}/{f}').convert('RGB').resize((432, 960)).save(f'small/{f[:-4]}.jpg', quality=72)
+        except Exception as e: print(f, e)
 sys.exit(1 if fails else 0)
