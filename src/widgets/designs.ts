@@ -25,7 +25,8 @@ const quick: Design = {
   least: [2, 1],
   size: [330, 172],
   draw: c => {
-    if (c.h < 104) return strip.draw(c);
+    // One row of cells is up to 130 dp high on some phones, too low for the typing row.
+    if (c.h < 134) return strip.draw(c);
     const {
         v,
         w,
@@ -34,8 +35,8 @@ const quick: Design = {
       } = c,
       narrow = w < 230,
       F = Math.max(38, Math.min(52, h * 0.27)),
-      room = h - 28 - 38 - F - (narrow ? 18 : 0),
-      lines = room < 38 ? 0 : Math.min(4, Math.floor((room + 2) / (narrow ? 44 : 62)) || 1),
+      room = h - 28 - 38 - F - (narrow ? 18 : 0) - (last(c) ? 8 : 0),
+      lines = room < 38 ? 0 : Math.min(4, Math.floor((room + 2) / (narrow ? 54 : 62)) || 1),
       most = Math.max(1, Math.min(4, Math.floor((w - 20) / 98))),
       all = habits(c.s, v.now, lines * most),
       // Two rows of two rather than three and one.
@@ -167,7 +168,7 @@ const week: Design = {
         h,
         t: { v: x },
       } = c,
-      flat = h < 100,
+      flat = h < 100 || (h < 134 && w < 230),
       side = w >= 230 && !flat && h < 230,
       n = rs(v.used),
       left = v.rest < 0 ? `${big(v)} over` : `${big(v)} left`,
@@ -328,7 +329,7 @@ const strip: Design = {
   least: [2, 1],
   size: [330, 72],
   draw: c => {
-    if (c.h >= 104) return quick.draw(c);
+    if (c.h >= 134) return quick.draw(c);
     const {
         v,
         w,
@@ -350,9 +351,9 @@ const strip: Design = {
           [text(n, k ? 21 : fit(n, w - 92, 24), x.ink, { bold: true }), h >= 54 && text(e ? 'Added' : word(v), 12, x.dim)],
           HOME,
         ),
-        e && w >= 170 && chip('Undo', { do: 'undo', id: e.id }),
+        e && chip('Undo', { do: 'undo', id: e.id }),
         ...items.slice(0, e ? Math.max(0, k - 1) : k).map(i => chip(`${cut(i.name)} ${i.amount}`, spend(i), `Add ${i.name} ${i.amount}`)),
-        plus(c, B),
+        !(e && w < 230) && plus(c, B),
       ],
     );
   },

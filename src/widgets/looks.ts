@@ -4,7 +4,7 @@ import { habits, rs, sum } from '../core/calc';
 import { range, utc, weekday } from '../core/dates';
 import { best, mix, reads } from '../theme/theme';
 import { col, Node, row, stack, svg, text } from './node';
-import { ADD, big, C, chips, Design, fit, HOME, line, plus, round, status, word } from './parts';
+import { ADD, big, C, chips, Design, fit, HOME, last, line, plus, round, status, word } from './parts';
 
 type Form = 'tiny' | 'strip' | 'side' | 'stacked';
 type Art = (c: C, w: number, h: number, form: Form) => Node;
@@ -59,7 +59,7 @@ function plan(c: C, p: Plan): Node {
       spoken(c),
     );
   }
-  if (h < 100) {
+  if (h < 100 || (h < 134 && w < 230 && w >= h * 1.25)) {
     const H = h - (p.ground ? 8 : 18),
       add = w >= 250,
       W = Math.round(Math.min(H * (p.wide ?? 1), w - (add ? 86 : 28) - 76)),
@@ -99,7 +99,7 @@ function plan(c: C, p: Plan): Node {
   }
   if (w >= 230) {
     const s = fit(n, w - 90, h >= 320 ? 42 : 32),
-      top = line(c, s) + line(c, 13),
+      top = Math.max(44, line(c, s) + line(c, 13) + (last(c) ? 8 : 0)) + 4,
       quick = h >= 230,
       H = h - 24 - top - 10 - (quick ? 48 : 0);
     return col({ ...base, pt: 12, pb: quick || !p.ground ? 12 : 0, gap: 10 }, [
@@ -130,7 +130,7 @@ function plan(c: C, p: Plan): Node {
     [
       col({ w: 'fill', px: 14 }, [text(n, s, ink, { bold: true }), text(word(v), 13, ink)]),
       col({ w: 'fill', flex: 1, align: 'center', justify: p.ground ? 'end' : 'center' }, [
-        p.art(c, w - (p.ground ? 0 : 28), h - (p.ground ? 12 : 30) - line(c, s) - line(c, 13), 'stacked'),
+        p.art(c, w - (p.ground ? 0 : 28), h - (p.ground ? 12 : 30) - line(c, s) - line(c, 13) - 4, 'stacked'),
       ]),
     ],
     ADD,
@@ -520,7 +520,7 @@ function poster(c: C): Node {
     n = big(v),
     p = w < 112 ? 7 : 14,
     W = w - 2 * p,
-    flat = h < 100,
+    flat = h < 100 || (h < 134 && w >= 200),
     add = w >= 200,
     B = flat ? Math.min(46, h - 16) : 44,
     bar = Math.round(Math.max(6, Math.min(30, h * 0.09))),
@@ -576,7 +576,7 @@ export const LOOK_WIDGETS: Design[] = [
   make('Sunset', 'sunset', 'Sunset', 'The sun goes down as you spend', [4, 2], sunset),
   make('Dial', 'dial', 'Dial', 'The needle climbs as you spend', [2, 2], simple({ art: dial, on: 'end' })),
   make('MonthRing', 'ring', 'Month ring', 'A dot for each day, larger when it cost more', [2, 2], c =>
-    c.w < 230 && c.h < c.w * 1.35 && c.h >= 100
+    c.w < 230 && c.h < c.w * 1.35 && c.h >= 100 && !(c.h < 134 && c.w >= c.h * 1.25)
       ? plan(c, { art: ring, bg: c.t.v.bg, ink: c.t.v.hink, on: 'center' })
       : plan(c, { art: ring, bg: c.t.v.bg, ink: c.t.v.gink }),
   ),
