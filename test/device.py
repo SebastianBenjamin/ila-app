@@ -123,17 +123,18 @@ def resize():
     def now(): r = [h for h in hosts() if h[1][3] - h[1][1] > 100]; assert r, 'widget gone'; return r[-1][1]
     top = b[1] + 40
     hold(b[0] + 60, top); shot('resize-handles'); drag(b[2], y, b[2] - 460, y); shot('resize-narrower'); sh('input', 'tap', '1000', '1500'); time.sleep(6); c = now(); shot('narrower'); print('     narrower:', c)
-    hold(c[0] + 60, c[1] + 40); x = (c[0] + c[2]) // 2; drag(x, c[3], x, c[1] + 120); sh('input', 'tap', '1000', '1500'); time.sleep(8); home(); d = now(); shot('lower'); print('     lower:', d)
-    hold(d[0] + 60, d[1] + 40); drag(d[2], (d[1] + d[3]) // 2, 1040, (d[1] + d[3]) // 2); sh('input', 'tap', '1000', '1900'); time.sleep(8); home(); e = now(); shot('wider'); hold(e[0] + 60, e[1] + 40); x = (e[0] + e[2]) // 2; drag(x, e[3], x, e[3] + 900); sh('input', 'tap', '1000', '2000'); time.sleep(6); f = now(); shot('largest'); print('     largest:', f)
+    hold(c[0] + 60, c[1] + 40); x = (c[0] + c[2]) // 2; drag(x, c[3], x, c[1] + 120); sh('input', 'tap', '1000', '1500'); time.sleep(8); d = now(); shot('lower'); print('     lower:', d)
+    hold(d[0] + 60, d[1] + 40); drag(d[2], (d[1] + d[3]) // 2, 1040, (d[1] + d[3]) // 2); sh('input', 'tap', '1000', '1900'); time.sleep(8); e = now(); shot('wider'); hold(e[0] + 60, e[1] + 40); x = (e[0] + e[2]) // 2; drag(x, e[3], x, e[3] + 900); sh('input', 'tap', '1000', '2000'); time.sleep(6); f = now(); shot('largest'); print('     largest:', f)
     assert c[2] - c[0] < b[2] - b[0] - 150, f'did not get narrower {b} {c}'
     assert d[3] - d[1] < c[3] - c[1] - 100, f'did not get lower {c} {d}'
     assert f[3] - f[1] > b[3] - b[1] + 150, f'did not grow {b} {f}'
 step('Resize a widget', resize)
-for w in ('Sunset', 'MonthRing', 'ChaiGlass', 'Metro', 'Dial', 'Moon', 'Battery', 'Poster', 'Trail', 'Coins', 'Garden', 'Month', 'Tree', 'GlossyTree', 'PaperTree', 'LayeredTree', 'TwoTaps', 'Week', 'TodayList', 'Strip'):
+PINS = ('MonthRing', 'ChaiGlass', 'Sunset') if SHORT else ('Sunset', 'MonthRing', 'ChaiGlass', 'Metro', 'Dial', 'Moon', 'Battery', 'Poster', 'Trail', 'Coins', 'Garden', 'Month', 'Tree', 'GlossyTree', 'PaperTree', 'LayeredTree', 'TwoTaps', 'Week', 'TodayList', 'Strip')
+for w in PINS:
     step(f'Pin {w}', lambda w=w: pin(w))
 def second():
-    home(); time.sleep(5); shot('home-0')
-    for k in range(1, 9): sh('input', 'swipe', '900', '1500', '150', '1500', '300'); time.sleep(4); shot(f'home-{k}')
+    home(); home(); time.sleep(5); shot('home-0')
+    for k in range(1, 4 if SHORT else 12): sh('input', 'swipe', '900', '1500', '150', '1500', '300'); time.sleep(4); shot(f'home-{k}')
 step('Home screens', second)
 step('No crash so far', alive)
 # ---------- every look, first still, then moving. Fixed places: reading this screen is too slow on the emulator
