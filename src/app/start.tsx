@@ -31,7 +31,7 @@ export default function Start() {
       sample: false,
       payday: p,
       daily: { own: true, weekday: n(day), weekend: n(end) },
-      accounts: x.accounts.map(a => ({ ...a, opening: a.id === 'bank' ? n(bank) - i : n(cash) })),
+      accounts: x.accounts.map(a => ({ ...a, opening: a.id === 'cash' ? n(cash) : bank.trim() ? n(bank) - i : 0 })),
       sources: i
         ? [{ id: 's1', name: 'Salary', kind: 'Salary', amount: i, account: 'bank', day: d, repeat: 'month', remind: 0, got: [d] }]
         : [],
@@ -59,6 +59,9 @@ export default function Start() {
           <Field box={{ flex: 1 }} label="In the bank now" money placeholder="₹" value={bank} onChangeText={setBank} />
           <Field box={{ flex: 1 }} label="Cash now" money placeholder="₹" value={cash} onChangeText={setCash} />
         </View>
+        <T size={14} dim style={{ marginTop: 8 }}>
+          What you have now is what gets split until payday. Leave the bank empty if your income is all still there.
+        </T>
       </Card>
       <Card i={1} title="Daily amount">
         <View style={{ flexDirection: 'row', gap: 8 }}>

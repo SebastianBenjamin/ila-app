@@ -91,6 +91,41 @@ test('bills, income and planned buys', () => {
   assert.equal(calc(p, NOW).spare, 6647);
   assert.equal(calc(p, NOW).rest, 220);
 });
+test('the daily amount never plans with money that is gone', () => {
+  // Payday on the 8th, 63,000 a month, and on 25 December 1,320 in the bank and 200 in cash.
+  const now = d('2026-12-25'),
+    day = d('2026-12-08'),
+    e = empty(),
+    s: State = {
+      ...e,
+      ready: true,
+      payday: 8,
+      daily: { own: false, weekday: 300, weekend: 600 },
+      accounts: e.accounts.map(a => ({ ...a, opening: a.id === 'bank' ? 1320 - 63000 : 200 })),
+      incomes: [{ id: 'i1', day, name: 'Salary', amount: 63000, account: 'bank', kind: 'Salary' }],
+    },
+    v = calc(s, now);
+  assert.deepEqual([v.daysLeft, v.free, v.limit, v.rest, v.gone], [14, 1520, 108, 108, 61480]);
+  const a = calc(addSpend(s, { day: now, name: 'Lunch', amount: 100, category: 'Food', account: 'bank' }), now);
+  assert.deepEqual([a.free, a.limit, a.rest], [1420, 108, 8]);
+  // The next morning it is split again over the days that are left.
+  assert.equal(calc(s, now + 1).limit, Math.floor(1520 / 13));
+  // A bill still to pay is kept aside first, and paying it changes nothing for the day.
+  const b = { ...s, bills: [{ id: 'b', name: 'Wi-Fi', amount: 400, day: now + 2, repeat: 'month' as const, paid: [] }] };
+  assert.deepEqual([calc(b, now).free, calc(b, now).limit], [1120, 80]);
+  assert.equal(calc(payBill(b, b.bills[0], now + 2, now), now).free, 1120);
+  // An amount the person set: it stays, and the app says how much it is too much.
+  const o = { ...s, daily: { ...s.daily, own: true } },
+    w = calc(o, now);
+  assert.equal(w.limit, 300);
+  assert.equal(w.spare, 1520 - (4 * 600 + 10 * 300));
+  assert.equal(calc({ ...o, accounts: o.accounts.map(x => ({ ...x, opening: x.id === 'bank' ? 50 - 63000 : 0 })) }, now).limit, 50);
+  // New income opens it up again. Savings that were there before do not count as this month's money.
+  const inc = [...s.incomes, { id: 'i2', day: now, name: 'Refund', amount: 1400, account: 'bank', kind: 'Refund' }];
+  assert.equal(calc({ ...s, incomes: inc }, now).limit, Math.floor(2920 / 14));
+  assert.equal(calc({ ...s, accounts: s.accounts.map(x => ({ ...x, opening: 90000 })) }, now).free, 63000);
+  for (let x = NOW; x < NOW + 400; x++) assert.equal(calc(sample(x), x).gone, 0, iso(x));
+});
 test('quick add understands what is typed', () => {
   const s = sample(NOW),
     q = (t: string, m?: 'lent') => parse(s, t, NOW, m);

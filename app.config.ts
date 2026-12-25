@@ -96,14 +96,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Ila',
   slug: 'ila',
-  version: '1.1.2',
+  version: '1.1.3',
   scheme: 'moneyapp',
   orientation: 'portrait',
   icon: art(),
   userInterfaceStyle: 'automatic',
   android: {
     package: id,
-    versionCode: 4,
+    versionCode: 5,
     adaptiveIcon: { foregroundImage: art('-front'), backgroundColor: ICONS[icon], monochromeImage: art('-mono') },
     blockedPermissions: [
       'android.permission.RECORD_AUDIO',

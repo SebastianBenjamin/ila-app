@@ -61,16 +61,25 @@ export default function Budgets() {
             ))}
             <T style={{ marginTop: 8 }}>
               {v.spare < 0
-                ? `Does not fit. You are ${rs(-v.spare)} short before ${short(v.end + 1)}.`
+                ? `You have ${rs(v.free)} until ${short(v.end + 1)}, so this is ${rs(-v.spare)} too much. ${v.share > 0 ? `About ${rs(v.share)} a day would last.` : ''}`
                 : `Fits until ${short(v.end + 1)}, with ${rs(v.spare)} spare.`}
             </T>
+            {v.spare < 0 && v.share > 0 && (
+              <Btn
+                style={{ marginTop: 10, marginBottom: 10 }}
+                text={`Split ${rs(v.free)} equally`}
+                onPress={() => quiet(x => ({ ...x, daily: { ...x.daily, own: false } }))}
+              />
+            )}
             <T size={14} dim>
               Food, Transport and Fun count against the day. Shopping and Home use the spare money.
             </T>
           </>
         ) : (
           <T style={{ marginTop: 10 }}>
-            {rs(v.limit)} a day for {v.daysLeft} days. All spending counts, and the amount is worked out again every morning.
+            {v.free > 0 || v.used > 0
+              ? `${rs(v.limit)} a day for ${v.daysLeft} days, from the ${rs(v.free)} you have until ${short(v.end + 1)}. All spending counts, and the amount is worked out again every morning.`
+              : 'Nothing is left to split. Add your income or check your balances in Accounts.'}
           </T>
         )}
       </Card>
@@ -127,8 +136,12 @@ export default function Budgets() {
         {line('Planned spending', v.plans)}
         {line('Unplanned money', s.cushion)}
         {line('Spent already', v.out)}
+        {v.gone > 0 && line('Not in your accounts any more', v.gone)}
         <View style={{ borderTopWidth: 1, borderColor: c.line, marginTop: 6 }}>{line('Left until payday', v.pool - v.out, false)}</View>
         <T size={14} dim style={{ marginTop: 6 }}>
+          {v.gone > 0
+            ? 'Your accounts hold less than your income would leave, for example because it was spent before you began here. '
+            : ''}
           Lending, repayments and extra jar money are counted too, so the last line can differ a little.
         </T>
       </Card>

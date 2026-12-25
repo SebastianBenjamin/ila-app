@@ -94,16 +94,27 @@ export function calc(s: State, now: Day) {
   );
   const unplanned = total(spends.filter(e => e.as === 'unplanned')),
     income = total(within(s.incomes, start, end));
-  // The pool is what this month's income leaves for everyday spending. Using more than the cushion eats into it.
-  const pool = income - bills - jars - plans - s.cushion - jarExtra + people - repay;
+  // What this month's income leaves for everyday spending. Using more than the cushion eats into it.
+  const plan = income - bills - jars - plans - s.cushion - jarExtra + people - repay;
   const out = total(spends.filter(e => !e.as)) + Math.max(0, unplanned - s.cushion),
     todays = spends.filter(e => e.day === now && !e.as);
+  // The accounts have the last word: income that is no longer there cannot be spent. That happens when someone starts in the
+  // middle of a month, or did not note everything. From the balances comes off what is still set aside this month.
+  const unpaid = total(billsBetween(s, start, end).flatMap(d => (d.paid ? [] : [d.bill]))),
+    unfilled = sum(s.jars, j => (j.filled === period ? 0 : j.monthly)),
+    saved = sum(s.plans, x =>
+      x.done ? 0 : x.how === 'save' ? sum(range(x.from, Math.min(period, x.period)), p => takes(x, p)) : takes(x, period),
+    );
+  const have = sum(s.accounts, a => balance(s, a)) - unpaid - unfilled - saved - Math.max(0, s.cushion - unplanned) - repay,
+    gone = Math.max(0, plan - out - have),
+    pool = plan - gone;
   const counted = s.daily.own ? todays.filter(e => EVERYDAY.includes(e.category)) : todays,
     used = total(counted);
   const share = Math.floor((pool - out + total(todays)) / daysLeft),
     next = daysLeft > 1 ? Math.floor((pool - out) / (daysLeft - 1)) : 0;
   const limitOn = (d: Day) => (s.daily.own ? (weekday(d) > 4 ? s.daily.weekend : s.daily.weekday) : Math.max(0, d === now ? share : next));
-  const limit = s.daily.own ? limitOn(now) : Math.max(0, share),
+  // An amount the person chose is still never more than there is.
+  const limit = s.daily.own ? Math.max(0, Math.min(limitOn(now), Math.floor(pool - out + used))) : Math.max(0, share),
     rest = (s.daily.own ? limit : share) - used;
   const ahead = sum(range(now + 1, end), limitOn),
     spare = s.daily.own ? pool - out - Math.max(0, rest) - ahead : pool - out;
@@ -115,6 +126,9 @@ export function calc(s: State, now: Day) {
     end,
     daysLeft,
     pool,
+    gone,
+    free: pool - out,
+    own: s.daily.own,
     out,
     bills,
     jars,

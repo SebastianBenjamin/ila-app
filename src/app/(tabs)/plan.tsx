@@ -113,8 +113,16 @@ export default function Plan() {
         <T color={c.hink}>
           {m ? 'Free to spend' : 'Left for everyday spending'}, {short(a)} to {short(z)}
         </T>
-        <Count n={m ? free : v.pool - v.out} color={c.hink} />
-        <T color={c.hink}>{m ? `${rs(free / (z - a + 1))} a day, if your income arrives` : `${rs(v.spare)} of it is spare`}</T>
+        <Count n={m ? free : v.free} color={c.hink} />
+        <T color={c.hink}>
+          {m
+            ? `${rs(free / (z - a + 1))} a day, if your income arrives`
+            : v.own
+              ? v.spare < 0
+                ? `${rs(-v.spare)} too little for your daily amount`
+                : `${rs(v.spare)} of it is spare`
+              : `${rs(v.limit)} a day`}
+        </T>
       </Card>
       <Card i={2} title="Jars and goals" right={<Link text="Open jars" to="/jars" />}>
         {s.jars

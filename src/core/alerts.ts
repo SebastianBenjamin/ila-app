@@ -24,7 +24,7 @@ export function alerts(s: State, now: Day): Alert[] {
       'over',
       `day${now}:${Math.round(-v.rest)}`,
       'Over for today',
-      `You are ${rs(-v.rest)} over. ${v.spare >= 0 ? 'It comes out of your spare money.' : 'Your month is now short.'}`,
+      `You are ${rs(-v.rest)} over. ${!v.own ? 'The days to come get a little less.' : v.spare >= 0 ? 'It comes out of your spare money.' : 'Your month is now short.'}`,
       '/',
     );
   for (const d of billsBetween(s, now - 45, now + 3))

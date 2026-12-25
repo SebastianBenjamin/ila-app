@@ -46,7 +46,8 @@ export function plan(s: State, now: Day): Note[] {
   if (s.alerts.jar && s.jars.some(j => j.monthly))
     add(periodStart(v.period + 1, s.payday), 'Fill your jars', `${rs(sum(s.jars, j => j.monthly))} is set aside for them.`, '/jars', 10);
   if (s.alerts.morn && s.daily.own)
-    for (let d = now; d < now + 7; d++) add(d, `${rs(v.limitOn(d))} for today`, 'Your amount for the day.', '/', 8);
+    for (let d = now; d < now + 7; d++)
+      add(d, `${rs(Math.max(0, Math.min(v.limitOn(d), v.free)))} for today`, 'Your amount for the day.', '/', 8);
   // The evening reminder skips today once something is logged. It is planned a week ahead, and stays quiet if the app is not opened for longer.
   if (s.alerts.eve) {
     const [h, m] = s.eveningAt.split(':').map(Number);

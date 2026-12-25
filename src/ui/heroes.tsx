@@ -37,7 +37,10 @@ const Top = ({ text, color }: { text: string; color: string }) => (
 const Big = ({ a, size = 68, color }: { a: App; size?: number; color?: string }) => (
   <Count n={Math.abs(a.v.rest)} size={size} color={color ?? a.c.hink} />
 );
-const spare = (a: App) => `${rs(Math.abs(a.v.spare))} ${a.v.spare < 0 ? 'short this month' : 'spare for bigger buys'}`;
+const spare = (a: App) =>
+  !a.v.own
+    ? `${rs(a.v.free)} until ${short(a.v.end + 1)}`
+    : `${rs(Math.abs(a.v.spare))} ${a.v.spare < 0 ? 'short this month' : 'spare for bigger buys'}`;
 const told = (a: App, d: number) =>
   d > a.v.index
     ? `${short(a.v.start + d)}: up to ${rs(a.v.limitOn(a.v.start + d))}`
@@ -479,7 +482,7 @@ function Calendar(p: P) {
           {told(p.a, p.pick)}
         </T>
         <T size={14} color={c.hink}>
-          {rs(Math.abs(v.spare))} {v.spare < 0 ? 'short' : 'spare'}
+          {v.own ? `${rs(Math.abs(v.spare))} ${v.spare < 0 ? 'short' : 'spare'}` : `${rs(v.free)} left`}
         </T>
       </View>
     </View>
@@ -703,7 +706,7 @@ function Poster(p: P) {
       </View>
       <View style={[css.row, { justifyContent: 'space-between' }]}>
         <T b size={15} color={c.hink}>
-          {rs(Math.abs(v.spare))} {v.spare < 0 ? 'short' : 'spare'}
+          {v.own ? `${rs(Math.abs(v.spare))} ${v.spare < 0 ? 'short' : 'spare'}` : `${rs(v.free)} left`}
         </T>
         <T b size={15} color={c.hink}>
           {v.daysLeft} days to payday
