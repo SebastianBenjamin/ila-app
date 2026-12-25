@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { dropIncome } from '../core/actions';
 import { billsBetween, nameOf, rs, sum, total, within } from '../core/calc';
 import { long, short } from '../core/dates';
-import { CATEGORIES } from '../core/model';
 import { act } from '../store';
 import { Card, Chip, Count, css, Field, Icon, Item, Page, T, Tap } from '../ui/kit';
 import { SpendRow } from '../ui/lists';
@@ -41,7 +40,7 @@ export default function Spending() {
       </Card>
       <Field placeholder="Search" value={q} onChangeText={setQ} />
       <View style={[css.wrap, { marginVertical: 12 }]}>
-        {['', ...CATEGORIES, 'Income'].map(k => (
+        {['', ...s.kinds.map(k => k.name), 'Income'].map(k => (
           <Chip key={k} text={k || 'All'} on={f === k} onPress={() => setF(k)} />
         ))}
       </View>

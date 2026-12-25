@@ -78,8 +78,19 @@ def again(): typed('vada pav 35'); tap('Expense type ', exact=False, wait=2); ta
 step('Add it again', again)
 def saved(): stop(); start(); time.sleep(4); has('₹185')
 step('Kept after closing', saved)
+def split():
+    link('moneyapp://budgets'); tap('Auto split'); time.sleep(1); has('Split by weight', '50%', 'Food'); tap('Category'); time.sleep(1); typed('Medicine'); shot('new-category'); sh('input', 'keyevent', '4'); time.sleep(1)
+    if not find('Add category'): tap('Category'); time.sleep(1); typed('Medicine')
+    tap('Add category', scroll=1); time.sleep(2); has('Medicine', '45%', '10%')
+step('Auto split and a new category', split)
+def fresh():
+    link('moneyapp://'); time.sleep(2); tap('Expense type ', exact=False, scroll=3, wait=2); tap('New category', last=True, scroll=1, wait=2); shot('from-quick-add'); has('Weight'); typed('Pets'); time.sleep(1); shot('from-quick-add-typed'); tap('Add category', scroll=1); time.sleep(2); has('Expense type Pets')
+step('New category from quick add', fresh)
+def splitday(): swipe(); has('Today’s split')
+step('Split on Today', splitday)
+if os.path.exists('test/only'): step('No crash', alive); step = lambda *a: None  # only the steps above
 SHORT = os.path.exists('test/short')  # only typing and the looks
-for p, want in [] if SHORT else [('plan', 'Add to '), ('jars', 'Emergency fund'), ('accounts', 'Credit card'), ('spending', 'Money in and out'), ('bills', 'Mobile recharge'), ('budgets', 'Daily amount'), ('owe', 'Arun'), ('income', 'Salary'), ('alerts', 'Notifications'), ('reports', 'This week'), ('settings', 'Design'), ('widgets', 'Quick add')]:
+for p, want in [] if SHORT else [('plan', 'Add to '), ('jars', 'Emergency fund'), ('accounts', 'Credit card'), ('spending', 'Money in and out'), ('bills', 'Mobile recharge'), ('budgets', 'Daily amount'), ('owe', 'Arun'), ('income', 'Salary'), ('alerts', 'Notifications'), ('reports', 'This week'), ('settings', 'Design'), ('widgets', 'Moon')]:
     def page(p=p, want=want): link(f'moneyapp://{p}'); has(want)
     step(f'Page {p}', page)
 def excel():

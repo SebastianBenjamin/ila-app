@@ -1,24 +1,37 @@
 // Understands what is typed in quick add: "chai 20", "petrol 300 card yesterday", "got refund 500", "lent arun 500".
 import { Day } from './dates';
-import { CATEGORIES, Category, INCOME_KINDS, State } from './model';
+import { Category, INCOME_KINDS, KindIcon, State } from './model';
 export type Mode = 'spent' | 'received' | 'lent' | 'borrowed';
-const WORDS: Record<Category, string> = {
+// Under the icon of the category they belong to, so a renamed one keeps its words.
+const WORDS: Partial<Record<KindIcon, string>> = {
   Food: 'chai tea coffee lunch dinner breakfast snacks snack swiggy zomato biryani juice milk fruits groceries vada dosa idli thali bakery',
   Transport: 'petrol fuel diesel auto uber ola rapido bus train metro parking puncture toll cab',
   Shopping: 'shirt shoes socks amazon flipkart myntra soap shampoo perfume jeans',
   Home: 'laundry detergent bulb cleaning bucket',
   Fun: 'movie netflix game outing cricket bowling',
+  Health: 'medicine medicines doctor tablet tablets hospital pharmacy dentist',
+  Study: 'book books course exam notebook fees',
+  Gym: 'gym protein',
+  Phone: 'recharge wifi internet',
+  Gifts: 'gift gifts',
+  Travel: 'flight hotel trip ticket tickets',
+  Pets: 'vet',
+  Care: 'haircut salon',
+  Giving: 'donation offering church',
+  Bills: 'electricity rent emi',
 };
-const KNOWN = new Map<string, Category>(CATEGORIES.flatMap(c => WORDS[c].split(' ').map(w => [w, c] as const)));
+const KNOWN = new Map<string, KindIcon>(Object.entries(WORDS).flatMap(([c, l]) => l.split(' ').map(w => [w, c as KindIcon] as const)));
 const cap = (t: string) => t && t[0].toUpperCase() + t.slice(1);
 export type Parsed = { mode: Mode; name: string; amount: number; day: Day; category?: Category; account?: string; kind?: string };
-export const guess = (s: State, name: string): Category | undefined =>
-  s.learned[name.toLowerCase()] ??
-  name
-    .toLowerCase()
-    .split(' ')
-    .map(w => KNOWN.get(w))
-    .find(Boolean);
+export const guess = (s: State, name: string): Category | undefined => {
+  const n = name.toLowerCase(),
+    known = s.learned[n];
+  if (known && s.kinds.some(k => k.name === known)) return known;
+  for (const w of n.split(' ')) {
+    const k = s.kinds.find(x => x.name.toLowerCase() === w) ?? s.kinds.find(x => x.icon === KNOWN.get(w));
+    if (k) return k.name;
+  }
+};
 export function parse(s: State, text: string, now: Day, mode: Mode = 'spent'): Parsed | null {
   const m = text.match(/(?:₹|rs\.?\s*)?(\d[\d,]*(?:\.\d+)?)/i);
   if (!m) return null;

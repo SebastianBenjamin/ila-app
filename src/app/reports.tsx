@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { billsBetween, rs, sum, total, within } from '../core/calc';
 import { Day, periodEnd, periodName, periodOf, periodStart, range, short, utc, WEEK, weekday } from '../core/dates';
-import { CATEGORIES } from '../core/model';
 import { Bars, Chart, Columns, Legend, RunLine } from '../ui/charts';
 import { Card, Chip, Count, css, Page, Seg, T, Tap } from '../ui/kit';
 import { useApp } from '../ui/use';
@@ -77,9 +76,9 @@ export default function Reports() {
             : `${short(a)} to ${short(z)}`
           : periodName(p, true),
     unit = k === 'day' ? 'day' : k;
-  const cats = CATEGORIES.map(x => ({ x, v: total(L.filter(e => e.category === x)), before: total(B.filter(e => e.category === x)) })).sort(
-      (x, y) => y.v - x.v,
-    ),
+  const cats = s.kinds
+      .map(({ name: x }) => ({ x, v: total(L.filter(e => e.category === x)), before: total(B.filter(e => e.category === x)) }))
+      .sort((x, y) => y.v - x.v),
     names = Object.values(
       L.reduce<Record<string, { x: string; v: number; n: number }>>((m, e) => {
         const q = (m[e.name] ??= { x: e.name, v: 0, n: 0 });

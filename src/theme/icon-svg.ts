@@ -1,10 +1,7 @@
 import icons from './icons.json';
+import type { KindIcon } from '../core/model';
 export type IconName =
-  | 'Food'
-  | 'Transport'
-  | 'Shopping'
-  | 'Home'
-  | 'Fun'
+  | KindIcon
   | 'today'
   | 'plan'
   | 'jars'

@@ -31,6 +31,7 @@ These APKs are signed with a test key, which is fine for your own phone. For the
 ## Where things are
 
 - `src/core` all the money rules, with no screen code. `calc.ts` works out the daily amount, `actions.ts` holds every change, `quick.ts` reads what is typed, `book.ts` makes the Excel file, `notify.ts` plans reminders.
+- `src/core/kinds.ts` spending categories and their weights for the auto split.
 - `src/store.ts` the one store, shared by the app and the widgets.
 - `src/theme` the 16 looks and their colours. `looks.json` has the palettes, `theme.ts` works out the rest from three colours.
 - `src/app` the pages (Expo Router). `src/ui` shared parts, the Today pictures (`heroes.tsx`), jars and charts.

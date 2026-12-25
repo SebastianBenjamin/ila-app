@@ -1,6 +1,7 @@
 // Every change to the data. Each one takes the state and returns a new one, so undo is just the old state.
 import { calc, primary } from './calc';
 import { Day } from './dates';
+import { kindFor } from './kinds';
 import { Account, Bill, Category, Income, Jar, Loan, Plan, Source, Spend, State } from './model';
 type New<T> = Omit<T, 'id'>;
 const id = (s: State) => 'n' + s.next,
@@ -54,7 +55,7 @@ export const payBill = (s: State, b: Bill, due: Day, now: Day): State => ({
 export const savePlan = (s: State, x: New<Plan>): State => ({ ...s, ...step(s), plans: [...s.plans, { ...x, id: id(s) }] });
 export const dropPlan = (s: State, i: string): State => ({ ...s, plans: s.plans.filter(x => x.id !== i) });
 export const boughtPlan = (s: State, x: Plan, now: Day): State => {
-  const t = addSpend(s, { day: now, name: x.name, amount: x.amount, category: 'Shopping', account: primary(s), as: 'planned' });
+  const t = addSpend(s, { day: now, name: x.name, amount: x.amount, category: kindFor(s, 'Shopping'), account: primary(s), as: 'planned' });
   return { ...t, plans: put(t.plans, { ...x, done: true }) };
 };
 export const saveAccount = (s: State, x: New<Account> & { id?: string }, first: boolean): State => {

@@ -1,20 +1,25 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { rs, spentOn, sum } from '../core/calc';
+import { budgetOf, rs, spentOn, sum } from '../core/calc';
 import { periodName, short } from '../core/dates';
-import { CATEGORIES, Category } from '../core/model';
+import { Category } from '../core/model';
+import { KindSheet } from '../ui/KindSheet';
 import { act, quiet } from '../store';
-import { Bar, Btn, Card, Chip, Field, Item, num, Page, Seg, Sheet, T, Tap, Icon, css, Select, Two } from '../ui/kit';
+import { Bar, Btn, Card, Chip, Field, Item, num, Page, Seg, Sheet, Step, T, css, Select, Two } from '../ui/kit';
+import { mix } from '../theme/theme';
 import { useApp } from '../ui/use';
 export default function Budgets() {
-  const { s, v, c } = useApp(),
+  const { s, v, c, t } = useApp(),
+    names = s.kinds.map(k => k.name),
     d = s.daily,
-    [edit, setEdit] = useState<Category | 'cushion' | null>(null),
-    [from, setFrom] = useState<Category>('Home'),
-    [to, setTo] = useState<Category>('Fun'),
+    [edit, setEdit] = useState(false),
+    // The category that is open, or '' for a new one.
+    [kind, setKind] = useState<Category | null>(null),
+    [from, setFrom] = useState<Category>(names[names.length - 2] ?? names[0]),
+    [to, setTo] = useState<Category>(names[names.length - 1]),
     [amt, setAmt] = useState('');
   const step = (k: 'weekday' | 'weekend', n: number) => quiet(x => ({ ...x, daily: { ...x.daily, [k]: Math.max(0, x.daily[k] + n) } })),
-    free = Math.max(0, s.budgets[from] - spentOn(v, from)),
+    free = Math.max(0, (s.budgets[from] ?? 0) - spentOn(v, from)),
     m = num(amt);
   const line = (n: string, x: number, minus = true) => (
     <View key={n} style={[css.row, { paddingVertical: 4 }]}>
@@ -33,7 +38,7 @@ export default function Budgets() {
           onChange={k => quiet(x => ({ ...x, daily: { ...x.daily, own: k === 'own' } }))}
           items={[
             ['own', 'I set it'],
-            ['even', 'Split equally'],
+            ['even', 'Auto split'],
           ]}
         />
         {d.own ? (
@@ -67,52 +72,95 @@ export default function Budgets() {
             {v.spare < 0 && v.share > 0 && (
               <Btn
                 style={{ marginTop: 10, marginBottom: 10 }}
-                text={`Split ${rs(v.free)} equally`}
+                text={`Auto split ${rs(v.free)}`}
                 onPress={() => quiet(x => ({ ...x, daily: { ...x.daily, own: false } }))}
               />
             )}
             <T size={14} dim>
-              Food, Transport and Fun count against the day. Shopping and Home use the spare money.
+              {and(s.kinds.filter(k => k.every).map(k => k.name)) || 'Nothing'} count{s.kinds.filter(k => k.every).length === 1 ? 's' : ''}{' '}
+              against the day. The rest uses the spare money.
             </T>
           </>
         ) : (
           <T style={{ marginTop: 10 }}>
             {v.free > 0 || v.used > 0
-              ? `${rs(v.limit)} a day for ${v.daysLeft} days, from the ${rs(v.free)} you have until ${short(v.end + 1)}. All spending counts, and the amount is worked out again every morning.`
+              ? `${rs(v.limit)} a day for ${v.daysLeft} days, from the ${rs(v.free)} you have until ${short(v.end + 1)}. It is worked out again every morning.`
               : 'Nothing is left to split. Add your income or check your balances in Accounts.'}
           </T>
         )}
       </Card>
-      <Card i={1} title={`${periodName(v.period)} budgets`}>
-        {CATEGORIES.map((k, i) => {
-          const u = spentOn(v, k),
-            b = s.budgets[k];
-          return (
-            <Item
-              key={k}
-              first={!i}
-              icon={k}
-              name={k}
-              sub={b ? `${rs(u)} of ${rs(b)}` : `${rs(u)} spent, no budget set`}
-              end={b ? `${rs(Math.abs(b - u))} ${b < u ? 'over' : 'left'}` : <T color={c.link}>Set</T>}
-              onPress={() => setEdit(k)}
+      <Card
+        i={1}
+        title={v.own ? `${periodName(v.period)} budgets` : 'Split by weight'}
+        right={<Chip icon="plus" text="Category" onPress={() => setKind('')} />}
+      >
+        {!v.own && (
+          <>
+            <View
+              style={{
+                flexDirection: 'row',
+                gap: 2,
+                height: 14,
+                borderRadius: Math.min(7, t.look.rs),
+                overflow: 'hidden',
+                marginBottom: 6,
+              }}
             >
-              {b > 0 && <Bar value={u / b} />}
-            </Item>
-          );
-        })}
+              {v.parts.map((p, i) => (
+                <View
+                  key={p.name}
+                  style={{ flex: Math.max(0.01, p.weight), backgroundColor: mix(c.card, c.acc, 1 - (0.75 * i) / v.parts.length) }}
+                />
+              ))}
+            </View>
+            {v.parts.map((p, i) => (
+              <Item
+                key={p.name}
+                first={!i}
+                icon={p.icon}
+                name={p.name}
+                sub={`${rs(p.day)} a day. ${p.left < 0 ? `${rs(-p.left)} over its part` : `${rs(p.left)} left of ${rs(p.amount)}`}`}
+                end={`${p.weight}%`}
+                onPress={() => setKind(p.name)}
+              >
+                {p.spent > 0 && <Bar value={p.spent / Math.max(1, p.amount)} />}
+              </Item>
+            ))}
+            <T size={14} dim style={{ marginVertical: 8 }}>
+              Tap one to change its weight. If one runs ahead, its own days get smaller first and the others keep their part.
+            </T>
+          </>
+        )}
+        {v.own &&
+          s.kinds.map((k, i) => {
+            const u = spentOn(v, k.name),
+              b = budgetOf(s, v, k.name);
+            return (
+              <Item
+                key={k.name}
+                first={!i}
+                icon={k.icon}
+                name={k.name}
+                sub={b ? `${rs(u)} of ${rs(b)}` : `${rs(u)} spent, no budget set`}
+                end={b ? `${rs(Math.abs(b - u))} ${b < u ? 'over' : 'left'}` : <T color={c.link}>Set</T>}
+                onPress={() => setKind(k.name)}
+              >
+                {b > 0 && <Bar value={u / b} />}
+              </Item>
+            );
+          })}
         <Item
           name="Unplanned money"
           sub={`${rs(v.unplanned)} of ${rs(s.cushion)} used`}
           end={<T color={c.link}>Change</T>}
-          onPress={() => setEdit('cushion')}
+          onPress={() => setEdit(true)}
         />
       </Card>
-      {sum(CATEGORIES as unknown as Category[], k => s.budgets[k]) > 0 && (
+      {v.own && sum(names, k => s.budgets[k] ?? 0) > 0 && (
         <Card i={2} title="Move money">
           <Two>
-            <Select label="From" value={from} items={CATEGORIES.map(k => [k, k])} onChange={setFrom} />
-            <Select label="To" value={to} items={CATEGORIES.map(k => [k, k])} onChange={setTo} />
+            <Select label="From" value={from} items={names.map(k => [k, k])} onChange={setFrom} />
+            <Select label="To" value={to} items={names.map(k => [k, k])} onChange={setTo} />
           </Two>
           <Field box={{ marginTop: 8 }} label={`Amount, up to ${rs(free)}`} money placeholder="₹" value={amt} onChangeText={setAmt} />
           <Btn
@@ -122,7 +170,7 @@ export default function Budgets() {
             onPress={() => {
               act(`${rs(m)} moved from ${from} to ${to}`, x => ({
                 ...x,
-                budgets: { ...x.budgets, [from]: x.budgets[from] - m, [to]: x.budgets[to] + m },
+                budgets: { ...x.budgets, [from]: x.budgets[from] - m, [to]: (x.budgets[to] ?? 0) + m },
               }));
               setAmt('');
             }}
@@ -145,27 +193,20 @@ export default function Budgets() {
           Lending, repayments and extra jar money are counted too, so the last line can differ a little.
         </T>
       </Card>
-      {edit && <Edit k={edit} onClose={() => setEdit(null)} />}
+      {edit && <Edit onClose={() => setEdit(false)} />}
+      {kind !== null && <KindSheet name={kind || undefined} onClose={() => setKind(null)} />}
     </Page>
   );
 }
-const Step = ({ icon, label, onPress }: { icon: 'plus' | 'minus'; label: string; onPress: () => void }) => {
-  const { c, t } = useApp();
-  return (
-    <Tap label={label} onPress={onPress} style={{ width: 44, alignItems: 'center', backgroundColor: c.hi, borderRadius: t.look.rs }}>
-      <Icon name={icon} />
-    </Tap>
-  );
-};
-function Edit({ k, onClose }: { k: Category | 'cushion'; onClose: () => void }) {
+const and = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : (l[0] ?? ''));
+function Edit({ onClose }: { onClose: () => void }) {
   const { s } = useApp(),
-    name = k === 'cushion' ? 'Unplanned money' : k,
-    [a, setA] = useState(String((k === 'cushion' ? s.cushion : s.budgets[k]) || '')),
+    [a, setA] = useState(String(s.cushion || '')),
     n = a.trim() ? num(a) : 0;
   return (
-    <Sheet open onClose={onClose} title={name}>
+    <Sheet open onClose={onClose} title="Unplanned money">
       <T size={14} dim style={{ marginBottom: 8 }}>
-        {k === 'cushion' ? 'Kept each month for things nobody could plan.' : 'For each month, from payday to payday.'}
+        Kept each month for things nobody could plan.
       </T>
       <Field label="Each month" money placeholder="₹0" value={a} onChangeText={setA} />
       <Btn
@@ -174,7 +215,7 @@ function Edit({ k, onClose }: { k: Category | 'cushion'; onClose: () => void }) 
         text="Save"
         onPress={() => {
           onClose();
-          act(`${name} is now ${rs(n)}`, x => (k === 'cushion' ? { ...x, cushion: n } : { ...x, budgets: { ...x.budgets, [k]: n } }));
+          act(`Unplanned money is now ${rs(n)}`, x => ({ ...x, cushion: n }));
         }}
       />
     </Sheet>

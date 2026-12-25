@@ -1,6 +1,6 @@
 // What all widgets share: colours, buttons and text that fits its room.
 import { habits, rs, View } from '../core/calc';
-import { CATEGORIES, State } from '../core/model';
+import { Category, State } from '../core/model';
 import { iconSvg, IconName } from '../theme/icon-svg';
 import { mix, Theme } from '../theme/theme';
 import { Node, row, Tap, text } from './node';
@@ -54,7 +54,7 @@ export const status = (c: C, color: string, link: string, plain: string, size = 
       ]);
 };
 export const cut = (n: string, k = 9) => (n.length > k ? n.slice(0, k - 1).trim() + '…' : n);
-export const spend = (h: { name: string; amount: number; category: (typeof CATEGORIES)[number] }): Tap => ({ do: 'add', ...h });
+export const spend = (h: { name: string; amount: number; category: Category }): Tap => ({ do: 'add', ...h });
 
 // The largest size at which a number still fits its room. Digits are about 0.62 of the size wide, a little more in the heavy fonts.
 export const fit = (t: string, w: number, most: number, least = 12) => Math.max(least, Math.min(most, Math.floor(w / (t.length * 0.64))));

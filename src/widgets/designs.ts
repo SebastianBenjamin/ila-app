@@ -1,7 +1,8 @@
 // The home screen widgets. Each design gets the day's numbers, the chosen theme and its size in dp, and must work at any size from `least` up.
 import { calc, habits, rs, total } from '../core/calc';
 import { Day, range, WEEK, weekday } from '../core/dates';
-import { CATEGORIES, State } from '../core/model';
+import { iconOf } from '../core/kinds';
+import { State } from '../core/model';
 import { Theme, themeOf } from '../theme/theme';
 import { LOOK_WIDGETS } from './looks';
 import { col, Node, row, svg, Tap, text } from './node';
@@ -95,7 +96,13 @@ const taps: Design = {
         h,
         t: { v: x, look },
       } = c,
-      on = s.widget.category ?? 'Food',
+      // Five fit side by side: the ones with the most weight, in their usual order.
+      kinds = [...s.kinds]
+        .sort((a, b) => b.weight - a.weight)
+        .slice(0, 5)
+        .map(k => k.name),
+      five = s.kinds.map(k => k.name).filter(k => kinds.includes(k)),
+      on = s.widget.category && five.includes(s.widget.category) ? s.widget.category : five[0],
       head = h >= 176,
       wide = w >= 250,
       K = h < 150 ? 40 : 52,
@@ -124,10 +131,13 @@ const taps: Design = {
         ]),
       row(
         { w: 'fill', gap: wide ? 6 : 4 },
-        CATEGORIES.map(k =>
+        five.map(k =>
           col(
             { flex: 1, h: K, r: look.rs, bg: k === on ? x.acc : x.hi, align: 'center', justify: 'center' },
-            [icon(c, k, 20, k === on ? x.on : x.ink), wide && K > 44 && text(k, w < 320 ? 10 : 11, k === on ? x.on : x.ink)],
+            [
+              icon(c, iconOf(s, k), 20, k === on ? x.on : x.ink),
+              wide && K > 44 && text(cut(k, 10), w < 320 ? 10 : 11, k === on ? x.on : x.ink),
+            ],
             { do: 'pick', category: k },
             k,
           ),
@@ -296,7 +306,7 @@ const list: Design = {
             row(
               { w: 'fill', h: 36, px: wide ? 16 : 12, align: 'center', gap: wide ? 10 : 6 },
               [
-                wide && icon(c, e.category, 20, x.dim),
+                wide && icon(c, iconOf(c.s, e.category), 20, x.dim),
                 text(e.name, 15, x.ink, { s: { flex: 1 } }),
                 e.id === c.s.widget.last && text('Undo', 13, x.link, { bold: true, tap: { do: 'undo', id: e.id }, s: { px: 6, py: 8 } }),
                 (wide || e.id !== c.s.widget.last) && text(rs(e.amount), 15, x.ink, { bold: true }),

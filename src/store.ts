@@ -1,6 +1,7 @@
 // One store for the app and the widgets. They can run in the same process, so both go through here.
 import { useSyncExternalStore } from 'react';
-import { empty, sample, State } from './core/model';
+import { tidy } from './core/kinds';
+import { empty, KINDS, sample, State } from './core/model';
 import { today } from './core/dates';
 import * as disk from './core/storage';
 
@@ -18,6 +19,7 @@ const merge = (d: Partial<State>): State => {
     ...e,
     ...d,
     daily: { ...e.daily, ...d.daily },
+    kinds: tidy(d.kinds, KINDS),
     budgets: { ...e.budgets, ...d.budgets },
     alerts: { ...e.alerts, ...d.alerts },
     design: { ...e.design, ...d.design },

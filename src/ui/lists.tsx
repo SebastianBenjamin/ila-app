@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { boughtPlan, dropSpend, payBill, saveSpend } from '../core/actions';
 import { Due, line, repeats, rs } from '../core/calc';
 import { inDays, short } from '../core/dates';
-import { CATEGORIES, Category, Plan, Spend } from '../core/model';
+import { iconOf } from '../core/kinds';
+import { Category, Plan, Spend } from '../core/model';
 import { act } from '../store';
 import { Btn, Chip, css, DateField, Field, Item, num, Select, Sheet, T, Tap, Tick, Two } from './kit';
 import { useApp } from './use';
@@ -12,7 +13,7 @@ export function SpendRow({ e, first }: { e: Spend; first?: boolean }) {
     [open, setOpen] = useState(false);
   return (
     <>
-      <Item first={first} icon={e.category} name={e.name} sub={line(s, e)} end={rs(e.amount)} onPress={() => setOpen(true)} />
+      <Item first={first} icon={iconOf(s, e.category)} name={e.name} sub={line(s, e)} end={rs(e.amount)} onPress={() => setOpen(true)} />
       {open && <EditSpend e={e} onClose={() => setOpen(false)} />}
     </>
   );
@@ -33,7 +34,7 @@ function EditSpend({ e, onClose }: { e: Spend; onClose: () => void }) {
         <Select<Category>
           label="Expense type"
           value={x.category}
-          items={CATEGORIES.map(k => [k, k])}
+          items={s.kinds.map(k => [k.name, k.name])}
           onChange={category => set({ ...x, category })}
         />
         <Select

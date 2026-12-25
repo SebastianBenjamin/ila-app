@@ -1,5 +1,6 @@
 import { addMonths, Day, periodEnd, periodOf, periodStart, range, weekday } from './dates';
-import { Account, Bill, Category, EVERYDAY, Jar, JAR_TYPES, Loan, Plan, Repeat, Spend, State } from './model';
+import { Account, Bill, Category, Jar, JAR_TYPES, Loan, Plan, Repeat, Spend, State } from './model';
+import { kindFor, share as portion } from './kinds';
 
 export const rs = (n: number) => (n < 0 ? '−' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
 export const sum = <T>(l: T[], f: (x: T) => number) => l.reduce((t, x) => t + f(x), 0);
@@ -108,7 +109,7 @@ export function calc(s: State, now: Day) {
   const have = sum(s.accounts, a => balance(s, a)) - unpaid - unfilled - saved - Math.max(0, s.cushion - unplanned) - repay,
     gone = Math.max(0, plan - out - have),
     pool = plan - gone;
-  const counted = s.daily.own ? todays.filter(e => EVERYDAY.includes(e.category)) : todays,
+  const counted = s.daily.own ? todays.filter(e => s.kinds.some(k => k.every && k.name === e.category)) : todays,
     used = total(counted);
   const share = Math.floor((pool - out + total(todays)) / daysLeft),
     next = daysLeft > 1 ? Math.floor((pool - out) / (daysLeft - 1)) : 0;
@@ -118,6 +119,20 @@ export function calc(s: State, now: Day) {
     rest = (s.daily.own ? limit : share) - used;
   const ahead = sum(range(now + 1, end), limitOn),
     spare = s.daily.own ? pool - out - Math.max(0, rest) - ahead : pool - out;
+  // Auto split: every category gets its weight of the money. What it already used comes out of its own part first, and the day's
+  // amount is divided by what each has left, so a category that ran ahead slows down and the others keep theirs.
+  const all = portion(
+      Math.max(0, pool),
+      s.kinds.map(k => k.weight),
+    ),
+    mine = (l: Spend[], k: string) => total(l.filter(e => e.category === k && !e.as)),
+    room = s.kinds.map((k, i) => Math.max(0, all[i] - mine(spends, k.name) + mine(todays, k.name))),
+    daily = portion(Math.max(0, share), room.some(x => x > 0) ? room : s.kinds.map(k => k.weight));
+  const parts = s.kinds.map((k, i) => {
+    const spent = mine(spends, k.name),
+      now_ = mine(todays, k.name);
+    return { ...k, amount: all[i], spent, left: all[i] - spent, day: daily[i], used: now_, dayLeft: daily[i] - now_ };
+  });
   const days = range(start, end).map(d => total(spends.filter(e => e.day === d)));
   return {
     now,
@@ -129,6 +144,7 @@ export function calc(s: State, now: Day) {
     gone,
     free: pool - out,
     own: s.daily.own,
+    parts,
     out,
     bills,
     jars,
@@ -151,6 +167,8 @@ export function calc(s: State, now: Day) {
     max: Math.max(1, ...days, limit, s.daily.own ? s.daily.weekend : share),
   };
 }
+// A category's budget for the pay month: its part of the auto split, or the one the person set.
+export const budgetOf = (s: State, v: View, c: Category) => (v.own ? (s.budgets[c] ?? 0) : (v.parts.find(p => p.name === c)?.amount ?? 0));
 export const spentOn = (v: View, c: Category) => total(v.spends.filter(e => e.category === c && !e.as));
 
 // ---------- jars. Interest is compounded each quarter; a market rate is only the person's own guess for a year.
@@ -191,10 +209,10 @@ export function habits(s: State, now: Day, n = 4) {
     .sort((a, b) => b.times - a.times)
     .map(({ times, ...x }) => x);
   for (const [name, amount, category] of [
-    ['Chai', 20, 'Food'],
-    ['Lunch', 120, 'Food'],
-    ['Petrol', 300, 'Transport'],
-    ['Snacks', 50, 'Food'],
+    ['Chai', 20, kindFor(s, 'Food')],
+    ['Lunch', 120, kindFor(s, 'Food')],
+    ['Petrol', 300, kindFor(s, 'Transport')],
+    ['Snacks', 50, kindFor(s, 'Food')],
   ] as [string, number, Category][])
     if (!l.some(x => x.name === name)) l.push({ name, amount, category });
   return l.slice(0, n);

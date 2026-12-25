@@ -65,6 +65,29 @@ export default function Today() {
       <Card i={1}>
         <QuickAdd focus={add} />
       </Card>
+      {!v.own && v.limit > 0 && (
+        <Card i={2} title="Today’s split" right={<Link text="Weights" to="/budgets" />}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 }}>
+            {v.parts
+              .filter(p => p.weight > 0 || p.used > 0)
+              .map(p => (
+                <View key={p.name} style={{ width: '50%', padding: 4 }}>
+                  <View style={[css.row, { gap: 8, backgroundColor: c.hi, borderRadius: t.look.rs, padding: 10 }]}>
+                    <Icon name={p.icon} size={20} />
+                    <View style={{ flex: 1 }}>
+                      <T size={14} lines={1}>
+                        {p.name}
+                      </T>
+                      <T b lines={1}>
+                        {rs(Math.abs(p.dayLeft))} {p.dayLeft < 0 ? 'over' : 'left'}
+                      </T>
+                    </View>
+                  </View>
+                </View>
+              ))}
+          </View>
+        </Card>
+      )}
       {income.length > 0 && (
         <Card i={2} title="Income to add">
           {income.map((d, i) => (

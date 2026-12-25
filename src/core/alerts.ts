@@ -1,6 +1,6 @@
-import { balance, billsBetween, calc, incomeBetween, nameOf, owed, rs, spentOn, sum } from './calc';
+import { budgetOf, balance, billsBetween, calc, incomeBetween, nameOf, owed, rs, spentOn, sum } from './calc';
 import { Day, inDays, periodName, short, utc, dayOf, daysIn } from './dates';
-import { AlertKind, CATEGORIES, State } from './model';
+import { AlertKind, State } from './model';
 export type Alert = { id: string; kind: AlertKind; title: string; text: string; to: string };
 export function nextDate(now: Day, date: number): Day {
   const t = utc(now),
@@ -64,8 +64,8 @@ export function alerts(s: State, now: Day): Alert[] {
       if (d - now <= 5)
         add('card', `${a.id}@${d}`, `${a.name} bill is due ${inDays(d - now)}`, `${rs(-balance(s, a))} is owed now.`, '/accounts');
     }
-  for (const c of CATEGORIES) {
-    const b = s.budgets[c],
+  for (const { name: c } of s.kinds) {
+    const b = budgetOf(s, v, c),
       used = b ? spentOn(v, c) / b : 0;
     if (used >= 0.8)
       add(

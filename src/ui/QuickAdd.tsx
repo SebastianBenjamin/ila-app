@@ -2,14 +2,16 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { addIncome, addLoan, addSpend } from '../core/actions';
-import { habits, primary, rs, spentOn } from '../core/calc';
+import { budgetOf, habits, primary, rs, spentOn } from '../core/calc';
 import { Day, short } from '../core/dates';
-import { CATEGORIES, Category, INCOME_KINDS } from '../core/model';
+import { Category, INCOME_KINDS } from '../core/model';
 import { Mode, parse } from '../core/quick';
 import { act } from '../store';
 import { Btn, Check, Chip, css, DateField, Field, Seg, Select, T, Two } from './kit';
+import { KindSheet } from './KindSheet';
 import { RevealCtx } from './motion';
 import { useApp } from './use';
+const NEW = '+';
 const HINT: Record<Mode, [string, string]> = {
   spent: ['Type chai 20', 'Or tap one you buy often'],
   received: ['Type refund 500', 'Regular income is set up under Accounts, Income.'],
@@ -25,6 +27,7 @@ export function QuickAdd({ focus, onDone, small }: { focus?: string; onDone?: ()
     [acc, setAcc] = useState(''),
     [due, setDue] = useState<Day | null>(null),
     [un, setUn] = useState(false),
+    [fresh, setFresh] = useState(false),
     input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const box = useRef<React.ComponentRef<typeof View>>(null),
     reveal = useContext(RevealCtx);
@@ -74,7 +77,7 @@ export function QuickAdd({ focus, onDone, small }: { focus?: string; onDone?: ()
               ? `${rs(p.amount)} from unplanned money, ${rs(Math.max(0, s.cushion - v.unplanned - p.amount))} will be left there.`
               : small
                 ? `${rs(p.amount)} from ${category}. ${left - p.amount < 0 ? `${rs(p.amount - left)} over today` : `${rs(left - p.amount)} left today`} after this.`
-                : `${rs(p.amount)} from ${category}${p.day < now ? `, ${short(p.day)}` : ''}.${s.budgets[category] ? ` ${rs(Math.abs(s.budgets[category] - spentOn(v, category) - p.amount))} ${s.budgets[category] - spentOn(v, category) - p.amount < 0 ? 'over that budget' : 'will be left there'}.` : ''}`;
+                : `${rs(p.amount)} from ${category}${p.day < now ? `, ${short(p.day)}` : ''}.${budgetOf(s, v, category) ? ` ${rs(Math.abs(budgetOf(s, v, category) - spentOn(v, category) - p.amount))} ${budgetOf(s, v, category) - spentOn(v, category) - p.amount < 0 ? 'over its part' : 'will be left there'}.` : ''}`;
   const add = () => {
     if (!p || !p.name || (m === 'spent' && !category)) return input.current?.focus();
     if (m === 'received')
@@ -134,8 +137,9 @@ export function QuickAdd({ focus, onDone, small }: { focus?: string; onDone?: ()
             label="Expense type"
             value={category}
             placeholder={p?.name ? 'Choose one' : 'Automatic'}
-            items={CATEGORIES.map(x => [x, x])}
-            onChange={setCat}
+            items={[...s.kinds.map(x => [x.name, x.name] as [string, string]), [NEW, 'New category']]}
+            // The list closes first: Android shows one sheet at a time.
+            onChange={x => (x === NEW ? setTimeout(() => setFresh(true), 350) : setCat(x))}
           />
         )}
         <Select
@@ -160,6 +164,7 @@ export function QuickAdd({ focus, onDone, small }: { focus?: string; onDone?: ()
           ))}
         </View>
       )}
+      {fresh && <KindSheet onClose={() => setFresh(false)} onSaved={setCat} />}
     </View>
   );
 }

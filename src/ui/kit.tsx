@@ -752,10 +752,10 @@ export function Toast({ bottom }: { bottom: number }) {
   // The keyboard lies over the page, so the message moves above it.
   useEffect(() => {
     const a = [
-      Keyboard.addListener('keyboardDidShow', (e) => setKeys(e.endCoordinates.height)),
+      Keyboard.addListener('keyboardDidShow', e => setKeys(e.endCoordinates.height)),
       Keyboard.addListener('keyboardDidHide', () => setKeys(0)),
     ];
-    return () => a.forEach((k) => k.remove());
+    return () => a.forEach(k => k.remove());
   }, []);
   useEffect(() => {
     if (!x) return;
@@ -799,3 +799,12 @@ export const css = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cell: { width: `${100 / 7}%`, minHeight: 40, textAlign: 'center' },
 });
+// A minus or plus button beside a number.
+export const Step = ({ icon, label, onPress }: { icon: 'plus' | 'minus'; label: string; onPress: () => void }) => {
+  const { c, t } = useApp();
+  return (
+    <Tap label={label} onPress={onPress} style={{ width: 44, alignItems: 'center', backgroundColor: c.hi, borderRadius: t.look.rs }}>
+      <Icon name={icon} />
+    </Tap>
+  );
+};

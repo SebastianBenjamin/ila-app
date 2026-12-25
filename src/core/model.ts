@@ -1,9 +1,35 @@
 import { Day, utc } from './dates';
 
-export const CATEGORIES = ['Food', 'Transport', 'Shopping', 'Home', 'Fun'] as const;
-export type Category = (typeof CATEGORIES)[number];
-// These count against the daily amount. Shopping and Home use spare money.
-export const EVERYDAY: Category[] = ['Food', 'Transport', 'Fun'];
+export type Category = string;
+export const KIND_ICONS = [
+  'Food',
+  'Transport',
+  'Shopping',
+  'Home',
+  'Fun',
+  'Health',
+  'Study',
+  'Gym',
+  'Phone',
+  'Gifts',
+  'Travel',
+  'Pets',
+  'Family',
+  'Care',
+  'Giving',
+  'Bills',
+  'Other',
+] as const;
+export type KindIcon = (typeof KIND_ICONS)[number];
+// A category. `weight` is its part of an auto split in percent. `every` ones count against an amount the person set, the others use spare money.
+export type Kind = { name: string; icon: KindIcon; weight: number; every: boolean };
+export const KINDS: Kind[] = [
+  { name: 'Food', icon: 'Food', weight: 50, every: true },
+  { name: 'Transport', icon: 'Transport', weight: 20, every: true },
+  { name: 'Shopping', icon: 'Shopping', weight: 10, every: false },
+  { name: 'Home', icon: 'Home', weight: 10, every: false },
+  { name: 'Fun', icon: 'Fun', weight: 10, every: true },
+];
 export const INCOME_KINDS = ['Salary', 'Freelance', 'Business', 'Tuition', 'Rent', 'Interest', 'Gift', 'Refund', 'Other'];
 
 export type Repeat = { day: Day; repeat: 'month' | 'days' | 'once'; every?: number };
@@ -78,6 +104,7 @@ export type State = {
   jars: Jar[];
   loans: Loan[];
   moves: Move[];
+  kinds: Kind[];
   budgets: Record<Category, number>;
   daily: { own: boolean; weekday: number; weekend: number };
   cushion: number;
@@ -128,6 +155,7 @@ export const empty = (): State => ({
   jars: [],
   loans: [],
   moves: [],
+  kinds: KINDS,
   accounts: [
     { id: 'bank', name: 'Bank', type: 'bank', opening: 0 },
     { id: 'cash', name: 'Cash', type: 'bank', opening: 0 },
@@ -152,7 +180,7 @@ export function sample(now: Day, design = empty().design): State {
     at = (i: number) => (i >= 17 ? now + i - 17 : d0 + Math.round((i * (now - d0)) / 17));
   const t = utc(d0),
     p = t.getUTCFullYear() * 12 + t.getUTCMonth(),
-    C = CATEGORIES;
+    C = KINDS.map(k => k.name);
   const rows: [number, string, number, number][] = [
     [0, 'Groceries', 860, 0],
     [0, 'Petrol', 300, 1],

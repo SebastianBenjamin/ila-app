@@ -2,7 +2,7 @@
 import * as X from 'xlsx';
 import { balance, billsBetween, nameOf, owed, within } from './calc';
 import { Day, iso, periodEnd, periodName, periodOf, periodStart } from './dates';
-import { CATEGORIES, JAR_TYPES, State } from './model';
+import { JAR_TYPES, State } from './model';
 type Row = [Day, string, string, string, string, string, number | null, number | null, number | null];
 export function rows(s: State, a: Day, z: Day): Row[] {
   const o: Row[] = [
@@ -90,7 +90,7 @@ export function book(s: State, a: Day, z: Day) {
     ],
     [],
     ['Spending by budget', ...M.map(m => m.name)],
-    ...CATEGORIES.map((c, i) => [
+    ...s.kinds.map(({ name: c }, i) => [
       c,
       ...M.map(m => {
         const e = H + Math.max(1, m.l.length),
