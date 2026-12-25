@@ -348,12 +348,15 @@ const strip: Design = {
       [
         col(
           { flex: 1 },
-          [text(n, k ? 21 : fit(n, w - 92, 24), x.ink, { bold: true }), h >= 54 && text(e ? 'Added' : word(v), 12, x.dim)],
+          [
+            text(n, k ? 21 : fit(n, w - 92, 24), x.ink, { bold: true }),
+            h >= 54 && (e && w < 230 ? status(c, x.dim, x.link, '', 12, w - 92) : text(e ? 'Added' : word(v), 12, x.dim)),
+          ],
           HOME,
         ),
-        e && chip('Undo', { do: 'undo', id: e.id }),
+        e && w >= 230 && chip('Undo', { do: 'undo', id: e.id }),
         ...items.slice(0, e ? Math.max(0, k - 1) : k).map(i => chip(`${cut(i.name)} ${i.amount}`, spend(i), `Add ${i.name} ${i.amount}`)),
-        !(e && w < 230) && plus(c, B),
+        plus(c, B),
       ],
     );
   },
