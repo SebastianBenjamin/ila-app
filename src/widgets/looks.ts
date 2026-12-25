@@ -212,11 +212,11 @@ const chai: Art = (c, w, h) => {
     126 * k,
     208 * k,
     '2 2 126 208',
-    `<defs><clipPath id="g"><path d="${glass}"/></clipPath></defs>${
+    `<defs><clipPath id="cup"><path d="${glass}"/></clipPath></defs>${
       l > 0.05
         ? `<path d="M48 30c-8-9 8-14 0-26M66 30c-8-9 8-14 0-26M84 30c-8-9 8-14 0-26" fill="none" stroke="${x.hink}" stroke-width="4" stroke-linecap="round" opacity=".55"/>`
         : ''
-    }<g clip-path="url(#g)"><rect width="130" height="214" fill="${x.hink}" opacity=".12"/>${
+    }<g clip-path="url(#cup)"><rect width="130" height="214" fill="${x.hink}" opacity=".12"/>${
       l > 0 ? `<path d="M0 ${f1(y)}q16 -5 33 0t33 0t33 0t33 0V214H0Z" fill="${x.now}"/>` : ''
     }<path d="M34 40L45 206M50 40L56 206M80 40L74 206M96 40L85 206" stroke="${x.hero}" stroke-width="2.5" opacity=".3"/></g><path d="${glass}" fill="none" stroke="${x.hink}" stroke-width="5" stroke-linejoin="round"/>`,
   );
