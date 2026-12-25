@@ -86,36 +86,55 @@ def excel():
     link('moneyapp://settings'); tap('Export .xlsx', scroll=9); time.sleep(5); x = text(); shot('share'); sh('input', 'keyevent', '4'); assert '.xlsx' in x or 'hare' in x or 'xlsx' in front().lower() or 'chooser' in front().lower() or 'resolver' in front().lower(), front() + x[:300]
 if not SHORT: step('Excel export', excel)
 # ---------- widgets
-def pin(name):
-    link('moneyapp://widgets')
-    for _ in range(12):
-        ns = nodes(); t = next((box(a) for a in ns if a['text'] == name), None)
-        b = next((box(a) for a in ns if a['text'] == 'Add to home screen' and t and box(a)[1] > t[3]), None)
-        if b: tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); break
+home = lambda: (sh('input', 'keyevent', '3'), time.sleep(3))
+def pin(id):
+    link(f'moneyapp://widgets?first={id}'); time.sleep(3)
+    for _ in range(4):
+        b = next((box(a) for a in nodes() if a['text'] == 'Add to home screen' and box(a)[3] < 2150), None)
+        if b: break
         swipe()
-    else: raise AssertionError('no button for ' + name)
-    time.sleep(3); shot('pin-dialog')
+    assert b, 'no button for ' + id
+    tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); time.sleep(3)
     for w in ('Add to home screen', 'Add automatically', 'Add'):
         a = find(w, last=True)
         if a and 'android.widget.Button' in a['class']: b = box(a); tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); time.sleep(3); return
     raise AssertionError('pin dialog: ' + text()[:300])
-home = lambda: (sh('input', 'keyevent', '3'), time.sleep(3))
-def widget1(): pin('Quick add'); home(); time.sleep(6); x = text(); print('     home:', x[:600]); assert 'spend' in x.lower(), x[:500]
-if not SHORT: step('Quick add widget on the home screen', widget1)
+def hosts():
+    # Widgets on the open page of the home screen, with their places
+    return [(a['content-desc'], box(a)) for a in nodes() if 'AppWidgetHostView' in a['class']]
+def widget1(): pin('QuickAdd'); home(); time.sleep(6); x = text(); print('     home:', x[:600]); assert 'spend' in x.lower(), x[:500]
+step('Quick add widget on the home screen', widget1)
 def chip():
     a = find('Add Chai', exact=False) or find('Add Petrol', exact=False) or find('Add Lunch', exact=False); assert a, text()[:400]
     b = box(a); tapxy((b[0] + b[2]) // 2, (b[1] + b[3]) // 2); time.sleep(8)
-if not SHORT: step('One tap on the widget', chip)
+step('One tap on the widget', chip)
 def window():
-    tap('Type a spend', wait=5); x = front(); print('     window:', x); shot('window'); assert 'QuickAddActivity' in x, x
-    typed('samosa 25'); shot('window-typed'); has('samosa 25'); tap('Expense type ', exact=False, wait=2); shot('window-type-list'); tap('Food', last=True); shot('window-ready'); tap('Add'); time.sleep(5); y = front(); assert 'QuickAddActivity' not in y and 'MainActivity' not in y, 'did not close: ' + y
-if not SHORT: step('Quick add window from the widget', window)
-def there(): start(); swipe(); swipe(); link('moneyapp://spending'); has('Samosa')
-if not SHORT: step('Widget spend is in the app', there)
-for w in () if SHORT else ('Two taps', 'Dial', 'Tree', 'Month'):
-    step(f'{w} widget', lambda w=w: pin(w))
-def second(): home(); shot('home'); sh('input', 'swipe', '900', '1000', '150', '1000', '300'); time.sleep(2); shot('home-2'); sh('input', 'swipe', '900', '1000', '150', '1000', '300'); time.sleep(2)
-if not SHORT: step('Home screens', second)
+    tap('Type a spend', wait=5); x = front(); print('     window:', x); assert 'QuickAddActivity' in x, x
+    typed('samosa 25'); tap('Expense type ', exact=False, wait=2); tap('Food', last=True); shot('window-ready'); tap('Add'); time.sleep(5); y = front(); assert 'QuickAddActivity' not in y and 'MainActivity' not in y, 'did not close: ' + y
+step('Quick add window from the widget', window)
+def there(): start(); link('moneyapp://spending'); has('Samosa')
+step('Widget spend is in the app', there)
+# Resize the way a person does: hold the widget, let go, drag an edge
+def resize():
+    home(); w = [h for h in hosts() if h[1][3] - h[1][1] > 200]; print('     before:', w); assert w, 'no widget on this page'
+    b = w[-1][1]; x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+    def hold(x, y): sh('input', 'swipe', str(x), str(y), str(x), str(y), '1300'); time.sleep(1.5)
+    def drag(x1, y1, x2, y2): sh('input', 'swipe', str(x1), str(y1), str(x2), str(y2), '1500'); time.sleep(2)
+    def now(): r = [h for h in hosts() if h[1][3] - h[1][1] > 100]; assert r, 'widget gone'; return r[-1][1]
+    top = b[1] + 40
+    hold(b[0] + 60, top); shot('resize-handles'); drag(b[2], y, b[2] - 460, y); shot('resize-narrower'); sh('input', 'tap', '1000', '1500'); time.sleep(6); c = now(); shot('narrower'); print('     narrower:', c)
+    hold(c[0] + 60, c[1] + 40); x = (c[0] + c[2]) // 2; drag(x, c[3], x, c[1] + 120); sh('input', 'tap', '1000', '1500'); time.sleep(6); d = now(); shot('lower'); print('     lower:', d)
+    hold(d[0] + 60, d[1] + 40); drag(d[2], (d[1] + d[3]) // 2, 1040, (d[1] + d[3]) // 2); sh('input', 'tap', '1000', '1900'); time.sleep(3); e = now(); hold(e[0] + 60, e[1] + 40); x = (e[0] + e[2]) // 2; drag(x, e[3], x, e[3] + 900); sh('input', 'tap', '1000', '2000'); time.sleep(6); f = now(); shot('largest'); print('     largest:', f)
+    assert c[2] - c[0] < b[2] - b[0] - 150, f'did not get narrower {b} {c}'
+    assert d[3] - d[1] < c[3] - c[1] - 100, f'did not get lower {c} {d}'
+    assert f[3] - f[1] > b[3] - b[1] + 150, f'did not grow {b} {f}'
+step('Resize a widget', resize)
+for w in ('Sunset', 'MonthRing', 'ChaiGlass', 'Metro', 'Dial', 'Moon', 'Battery', 'Poster', 'Trail', 'Coins', 'Garden', 'Month', 'Tree', 'GlossyTree', 'PaperTree', 'LayeredTree', 'TwoTaps', 'Week', 'TodayList', 'Strip'):
+    step(f'Pin {w}', lambda w=w: pin(w))
+def second():
+    home(); time.sleep(5); shot('home-0')
+    for k in range(1, 12): sh('input', 'swipe', '900', '1300', '150', '1300', '300'); time.sleep(4); shot(f'home-{k}')
+step('Home screens', second)
 step('No crash so far', alive)
 # ---------- every look, first still, then moving. Fixed places: reading this screen is too slow on the emulator
 LOOKS = ['Sunset', 'Dial', 'Month ring', 'Chai glass', 'Metro line', 'Battery', 'Calendar', 'Moon', 'Trail', 'Coin stacks', 'Poster', 'Garden', 'Soft 3D', 'Glossy garden', 'Paper craft', 'Layered paper']

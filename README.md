@@ -34,8 +34,9 @@ These APKs are signed with a test key, which is fine for your own phone. For the
 - `src/store.ts` the one store, shared by the app and the widgets.
 - `src/theme` the 16 looks and their colours. `looks.json` has the palettes, `theme.ts` works out the rest from three colours.
 - `src/app` the pages (Expo Router). `src/ui` shared parts, the Today pictures (`heroes.tsx`), jars and charts.
-- `src/widgets/designs.ts` the ten widgets, described once. `android.tsx` draws them on the phone, `html.ts` on the web.
+- `src/widgets/looks.ts` one widget for each design, `designs.ts` the five everyday ones, `parts.ts` what they share. `android.tsx` draws them on the phone, `html.ts` on the web.
 - `assets/icons` four app icons. Pick one with `icon` in `app.config.ts`, then build again.
+- `plugins/widget-sizes.js` how small each widget can be made.
 - `plugins/quick-window.js` adds the small see-through screen a widget opens for typing.
 
 ## Good to know

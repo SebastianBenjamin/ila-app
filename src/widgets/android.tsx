@@ -15,9 +15,8 @@ import { today } from '../core/dates';
 import type { State } from '../core/model';
 import { load, quiet } from '../store';
 import { FONTS } from '../theme/fonts';
-import { themeOf } from '../theme/theme';
 import { TREE_PICTURES } from '../ui/tree-pictures';
-import { DESIGNS, drawWidget } from './designs';
+import { DESIGNS, drawWidget, themeFor } from './designs';
 import type { Node, Size, Style, Tap } from './node';
 const size = (n?: Size): 'match_parent' | number | undefined => (n === 'fill' ? 'match_parent' : n),
   place = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' } as const,
@@ -71,7 +70,15 @@ function draw(n: Node, font: { regular: string; bold: string }, key: number, inR
     );
   if (n.k === 'svg') return <SvgWidget key={key} svg={n.svg} style={{ width: n.w, height: n.h }} />;
   if (n.k === 'image')
-    return <ImageWidget key={key} image={TREE_PICTURES[n.name] as number} imageWidth={Math.round(n.w)} imageHeight={Math.round(n.h)} />;
+    return (
+      <ImageWidget
+        key={key}
+        image={TREE_PICTURES[n.name] as number}
+        imageWidth={Math.round(n.w)}
+        imageHeight={Math.round(n.h)}
+        radius={n.r}
+      />
+    );
   const kids = n.c.map((c, i) => draw(c, font, i, n.k === 'row')),
     base = common(n.s),
     label = n.label ? { accessibilityLabel: n.label } : {};
@@ -109,15 +116,15 @@ function draw(n: Node, font: { regular: string; bold: string }, key: number, inR
   );
 }
 export function widget(s: State, info: Pick<WidgetInfo, 'widgetName' | 'width' | 'height'>) {
-  const t = themeOf(s.design),
+  const t = themeFor(info.widgetName, s),
     w = info.width,
     h = info.height;
   const body = s.ready
     ? drawWidget(info.widgetName, s, today(), t, w, h)
     : ({
         k: 'col',
-        s: { w: 'fill', h: 'fill', bg: t.v.card, r: 24, align: 'center', justify: 'center', p: 12 },
-        c: [{ k: 'text', t: 'Open Ila to start', size: 14, color: t.v.ink }],
+        s: { w: 'fill', h: 'fill', bg: t.v.card, r: 24, align: 'center', justify: 'center', p: w < 112 ? 6 : 12 },
+        c: [{ k: 'text', t: 'Open Ila to start', size: w < 112 ? 11 : 14, lines: 2, align: 'center', color: t.v.ink }],
         tap: { do: 'open', path: '' },
       } as Node);
   return draw(body, FONTS[t.look.id], 0, false);

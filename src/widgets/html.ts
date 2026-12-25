@@ -26,7 +26,7 @@ export function html(n: Node, image: (name: string) => string): string {
     return `<span class="t"${act(n.tap)} style="font-size:${n.size}px;color:${n.color};font-weight:${n.bold ? 'var(--fw)' : 400};text-align:${n.align ?? 'left'};${css(n.s)}">${esc(n.t)}</span>`;
   if (n.k === 'svg')
     return `<span class="g" aria-hidden="true" style="width:${n.w}px;height:${n.h}px">${n.svg.replace(/id="g"/, `id="g${++uid}"`).replace(/url\(#g\)/, `url(#g${uid})`)}</span>`;
-  if (n.k === 'image') return `<img src="${image(n.name)}" width="${n.w}" height="${n.h}" alt="">`;
+  if (n.k === 'image') return `<img src="${image(n.name)}" width="${n.w}" height="${n.h}" style="border-radius:${n.r ?? 0}px" alt="">`;
   return `<div class="${n.k}"${act(n.tap, n.label)} style="${css(n.s)}">${n.c.map(c => html(c, image)).join('')}</div>`;
 }
 let uid = 0;

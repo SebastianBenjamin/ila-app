@@ -39,7 +39,7 @@ export type Node =
       tap?: Tap;
     }
   | { k: 'svg'; svg: string; w: number; h: number }
-  | { k: 'image'; name: string; w: number; h: number };
+  | { k: 'image'; name: string; w: number; h: number; r?: number };
 type Kids = (Node | null | false | undefined)[];
 const box =
   (k: 'row' | 'col' | 'stack') =>

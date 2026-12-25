@@ -2,7 +2,8 @@
 import React from 'react';
 import { Image, Text, View, ViewStyle } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { DESIGNS, drawWidget } from '../widgets/designs';
+import { DESIGNS, drawWidget, themeFor } from '../widgets/designs';
+import { FONTS } from '../theme/fonts';
 import type { Node, Style } from '../widgets/node';
 import { TREE_PICTURES } from './tree-pictures';
 import { useApp } from './use';
@@ -44,7 +45,8 @@ function draw(n: Node, f: { regular: string; bold: string }, k: number, over = f
         <SvgXml xml={n.svg} width={n.w} height={n.h} />
       </View>
     );
-  if (n.k === 'image') return <Image key={k} source={TREE_PICTURES[n.name] as number} style={{ width: n.w, height: n.h }} />;
+  if (n.k === 'image')
+    return <Image key={k} source={TREE_PICTURES[n.name] as number} style={{ width: n.w, height: n.h, borderRadius: n.r }} />;
   return (
     <View
       key={k}
@@ -59,12 +61,13 @@ function draw(n: Node, f: { regular: string; bold: string }, k: number, over = f
   );
 }
 export function WidgetPic({ id, width }: { id: string; width: number }) {
-  const { s, now, t, font } = useApp(),
+  const { s, now } = useApp(),
+    t = themeFor(id, s),
     d = DESIGNS.find(x => x.id === id)!,
     w = Math.min(width, d.size[0]);
   return (
     <View pointerEvents="none" style={{ width: w, height: d.size[1] }}>
-      {draw(drawWidget(id, s, now, t, w, d.size[1]), font, 0)}
+      {draw(drawWidget(id, s, now, t, w, d.size[1]), FONTS[t.look.id], 0)}
     </View>
   );
 }

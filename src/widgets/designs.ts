@@ -1,54 +1,19 @@
-// The home screen widgets. Each design gets the day's numbers, the chosen theme and its size in dp.
-import { calc, habits, rs, total, View } from '../core/calc';
-import { Day, short, utc, WEEK, weekday } from '../core/dates';
+// The home screen widgets. Each design gets the day's numbers, the chosen theme and its size in dp, and must work at any size from `least` up.
+import { calc, habits, rs, total } from '../core/calc';
+import { Day, range, WEEK, weekday } from '../core/dates';
 import { CATEGORIES, State } from '../core/model';
-import { iconSvg, IconName } from '../theme/icon-svg';
-import { best, isTree, mix, reads, Theme } from '../theme/theme';
-import { col, Node, row, stack, svg, Tap, text } from './node';
+import { Theme, themeOf } from '../theme/theme';
+import { LOOK_WIDGETS } from './looks';
+import { col, Node, row, svg, Tap, text } from './node';
+import { ADD, big, C, chips, cut, Design, fit, HOME, icon, last, plus, round, spend, status, word } from './parts';
+export type { Design } from './parts';
 
-type C = { s: State; v: View; t: Theme; w: number; h: number };
-export type Design = { id: string; name: string; about: string; cells: [number, number]; size: [number, number]; draw: (c: C) => Node };
-const ADD: Tap = { do: 'open', path: 'add' },
-  HOME: Tap = { do: 'open', path: '' };
-const icon = (c: C, name: IconName, size: number, color: string): Node => ({
-  k: 'svg',
-  w: size,
-  h: size,
-  svg: iconSvg(name, color, c.t.look.icons),
-});
-const plus = (c: C, size: number, bg = c.t.v.acc, on = c.t.v.on): Node =>
-  row(
-    { w: size, h: size, r: Math.min(size / 2, c.t.look.rs * 1.2), bg, align: 'center', justify: 'center' },
-    [icon(c, 'plus', Math.round(size * 0.5), on)],
-    ADD,
-    'Add spending',
-  );
-const word = (v: View) => (v.rest < 0 ? 'over today' : 'left today'),
-  big = (v: View) => rs(Math.abs(v.rest));
-const round = (c: C, r = 24) => Math.min(28, Math.max(c.t.look.r, c.t.look.id === 'poster' ? 0 : r));
-// After a tap the widget says what it did, with a way back.
-const last = (c: C) => {
-  const e = c.v.today.find(x => x.id === c.s.widget.last);
-  return e ?? null;
-};
-const status = (c: C, color: string, link: string, plain: string, size = 13): Node => {
-  const e = last(c);
-  return e
-    ? row({ gap: 8, align: 'center' }, [
-        text(`${e.name} ${rs(e.amount)} added`, size, color),
-        text('Undo', size, link, { bold: true, tap: { do: 'undo', id: e.id }, s: { py: 4, px: 4 } }),
-      ])
-    : text(plain, size, color);
-};
-const cut = (n: string, k = 9) => (n.length > k ? n.slice(0, k - 1).trim() + '…' : n);
-const spend = (h: { name: string; amount: number; category: (typeof CATEGORIES)[number] }): Tap => ({ do: 'add', ...h });
-
-// ---------- 1. Quick add: type anything, or tap what you buy most
+// ---------- Quick add: type anything, or tap what you buy most
 // Android widgets cannot hold a text box. The field opens the small quick add window over the home screen, with the keyboard up.
-const field = (c: C, h: number, bg = c.t.v.field, ink = c.t.v.dim): Node =>
+const field = (c: C, h: number): Node =>
   row(
-    { flex: 1, h, r: c.t.look.rs, bg, border: c.t.v.line, px: 14, align: 'center' },
-    [text('Type chai 20', 15, ink)],
+    { flex: 1, h, r: c.t.look.rs, bg: c.t.v.field, border: c.t.v.line, px: c.w < 190 ? 9 : 14, align: 'center' },
+    [text(c.w < 190 ? 'chai 20' : 'Type chai 20', c.w < 190 ? 13 : 15, c.t.v.dim)],
     ADD,
     'Type a spend',
   );
@@ -57,458 +22,347 @@ const quick: Design = {
   name: 'Quick add',
   about: 'Type a name and amount, or tap one you buy often',
   cells: [4, 2],
+  least: [2, 1],
   size: [330, 172],
   draw: c => {
+    if (c.h < 104) return strip.draw(c);
     const {
         v,
+        w,
+        h,
         t: { v: x, look },
       } = c,
-      items = habits(c.s, v.now, c.w < 270 ? 2 : 3);
+      narrow = w < 230,
+      F = Math.max(38, Math.min(52, h * 0.27)),
+      room = h - 28 - 38 - F - (narrow ? 18 : 0),
+      lines = room < 38 ? 0 : Math.min(4, Math.floor((room + 2) / (narrow ? 44 : 62)) || 1),
+      most = Math.max(1, Math.min(4, Math.floor((w - 20) / 98))),
+      all = habits(c.s, v.now, lines * most),
+      // Two rows of two rather than three and one.
+      each = all.length === 4 && most === 3 ? 2 : most,
+      items = all.slice(0, all.length > each ? all.length - (all.length % each) : each),
+      n = big(v),
+      e = last(c);
     return col({ w: 'fill', h: 'fill', bg: x.card, r: round(c), p: 14, gap: 10 }, [
-      row({ w: 'fill', align: 'center', gap: 8 }, [
+      narrow
+        ? col(
+            { w: 'fill' },
+            [text(n, fit(n, w - 28, 26), v.rest < 0 ? x.link : x.ink, { bold: true }), status(c, x.dim, x.link, word(v), 12, w - 28)],
+            HOME,
+          )
+        : row({ w: 'fill', align: 'center', gap: 8 }, [
+            row(
+              { flex: 1, align: 'center', gap: 8 },
+              [text(n, 28, v.rest < 0 ? x.link : x.ink, { bold: true }), text(word(v), 13, x.dim)],
+              HOME,
+            ),
+            e ? status(c, x.dim, x.link, '', 12, w < 300 ? 90 : w - 170) : w >= 280 && text(`of ${rs(v.limit)}`, 13, x.dim),
+          ]),
+      row({ w: 'fill', gap: 8, align: 'center' }, [field(c, F), plus(c, F)]),
+      ...range(0, Math.ceil(items.length / each) - 1).map(q =>
         row(
-          { flex: 1, align: 'center', gap: 8 },
-          [text(big(v), 28, v.rest < 0 ? x.link : x.ink, { bold: true }), text(word(v), 13, x.dim)],
-          HOME,
-        ),
-        last(c) ? status(c, x.dim, x.link, '', 12) : text(`of ${rs(v.limit)}`, 13, x.dim),
-      ]),
-      row({ w: 'fill', gap: 8, align: 'center' }, [field(c, 46), plus(c, 46)]),
-      row(
-        { w: 'fill', flex: 1, gap: 8 },
-        items.map(i =>
-          row(
-            { flex: 1, h: 'fill', bg: x.hi, r: look.rs, align: 'center', justify: 'center' },
-            [text(`${cut(i.name)} ${rs(i.amount)}`, 14, x.ink, { bold: true })],
-            spend(i),
-            `Add ${i.name} ${i.amount}`,
-          ),
+          { w: 'fill', flex: 1, gap: 8 },
+          items
+            .slice(q * each, q * each + each)
+            .map(i =>
+              row(
+                { flex: 1, h: 'fill', bg: x.hi, r: look.rs, align: 'center', justify: 'center' },
+                [text(`${cut(i.name)} ${rs(i.amount)}`, 14, x.ink, { bold: true })],
+                spend(i),
+                `Add ${i.name} ${i.amount}`,
+              ),
+            ),
         ),
       ),
     ]);
   },
 };
 
-// ---------- 2. Two taps: pick a type, then an amount, without opening the app
+// ---------- Two taps: pick a type, then an amount, without opening the app
 const taps: Design = {
   id: 'TwoTaps',
   name: 'Two taps',
   about: 'Pick a type, then an amount. The app stays closed',
   cells: [4, 3],
+  least: [3, 2],
   size: [330, 240],
   draw: c => {
     const {
         v,
         s,
+        w,
+        h,
         t: { v: x, look },
       } = c,
       on = s.widget.category ?? 'Food',
-      sums = [
-        [10, 20, 50, 100],
-        [150, 200, 300, 500],
-      ];
+      head = h >= 176,
+      wide = w >= 250,
+      K = h < 150 ? 40 : 52,
+      room = h - 28 - (head ? 54 : 0) - K - 8,
+      rows = Math.max(1, Math.min(4, Math.floor((room + 6) / 44))),
+      each = wide ? 4 : 3,
+      list = [10, 20, 50, 100, 150, 200, 300, 500, 30, 40, 80, 120, 250, 400, 750, 1000];
+    const sums = rows === 1 ? (wide ? [20, 50, 100, 200] : [20, 50, 100]) : list.slice(0, rows * each).sort((a, b) => a - b);
     return col({ w: 'fill', h: 'fill', bg: x.card, r: round(c), p: 14, gap: 8 }, [
-      row({ w: 'fill', align: 'center', gap: 8 }, [
-        col(
-          { flex: 1 },
-          [text(`${big(v)} ${word(v)}`, 19, x.ink, { bold: true }), status(c, x.dim, x.link, `${rs(v.used)} spent so far`)],
-          HOME,
-        ),
-        row(
-          { h: 44, r: look.rs, border: x.line, px: 12, align: 'center' },
-          [text('Other', 14, x.ink, { bold: true })],
-          ADD,
-          'Type another amount',
-        ),
-      ]),
+      head &&
+        row({ w: 'fill', align: 'center', gap: 8 }, [
+          col(
+            { flex: 1 },
+            [
+              text(wide ? `${big(v)} ${word(v)}` : big(v), 19, x.ink, { bold: true }),
+              status(c, x.dim, x.link, wide ? `${rs(v.used)} spent so far` : word(v), wide ? 13 : 12, w - 110),
+            ],
+            HOME,
+          ),
+          row(
+            { h: 44, r: look.rs, border: x.line, px: 12, align: 'center' },
+            [text('Other', 14, x.ink, { bold: true })],
+            ADD,
+            'Type another amount',
+          ),
+        ]),
       row(
-        { w: 'fill', gap: 6 },
+        { w: 'fill', gap: wide ? 6 : 4 },
         CATEGORIES.map(k =>
           col(
-            { flex: 1, h: 52, r: look.rs, bg: k === on ? x.acc : x.hi, align: 'center', justify: 'center' },
-            [icon(c, k, 20, k === on ? x.on : x.ink), text(k, c.w < 320 ? 10 : 11, k === on ? x.on : x.ink)],
+            { flex: 1, h: K, r: look.rs, bg: k === on ? x.acc : x.hi, align: 'center', justify: 'center' },
+            [icon(c, k, 20, k === on ? x.on : x.ink), wide && K > 44 && text(k, w < 320 ? 10 : 11, k === on ? x.on : x.ink)],
             { do: 'pick', category: k },
             k,
           ),
         ),
       ),
-      ...sums.map(l =>
+      ...range(0, Math.ceil(sums.length / each) - 1).map(q =>
         row(
           { w: 'fill', flex: 1, gap: 6 },
-          l.map(a =>
-            row(
-              { flex: 1, h: 'fill', r: look.rs, border: x.line, align: 'center', justify: 'center' },
-              [text(rs(a), 16, x.ink, { bold: true })],
-              { do: 'add', name: on, amount: a, category: on },
-              `Add ${a} to ${on}`,
+          sums
+            .slice(q * each, q * each + each)
+            .map(a =>
+              row(
+                { flex: 1, h: 'fill', r: look.rs, border: x.line, align: 'center', justify: 'center' },
+                [text(rs(a), wide ? 16 : 14, x.ink, { bold: true })],
+                { do: 'add', name: on, amount: a, category: on },
+                `Add ${a} to ${on}`,
+              ),
             ),
-          ),
         ),
       ),
     ]);
   },
 };
 
-// ---------- 3. Week: seven days against the daily amount
+// ---------- Week: seven days against the daily amount
 const week: Design = {
   id: 'Week',
   name: 'Seven days',
   about: 'Each day’s spending against its amount',
   cells: [4, 2],
+  least: [2, 1],
   size: [330, 156],
   draw: c => {
     const {
         v,
         s,
+        w,
+        h,
         t: { v: x },
       } = c,
-      W = Math.max(120, c.w - 28 - 118),
-      H = Math.max(50, c.h - 28 - 22),
+      flat = h < 100,
+      side = w >= 230 && !flat && h < 230,
+      n = rs(v.used),
+      left = v.rest < 0 ? `${big(v)} over` : `${big(v)} left`,
+      L = flat ? Math.round(Math.min(110, w * 0.4)) : 106,
+      W = Math.max(14, Math.round(side || flat ? w - 28 - L - 12 : w - 28)),
+      names = !flat || h >= 84,
+      top0 = flat ? 16 : 28,
+      H = Math.max(18, Math.round(h - top0 - (names ? 20 : 0) - (side || flat ? 0 : 66))),
       days = Array.from({ length: 7 }, (_, i) => v.now - 6 + i);
     const paid = days.map(d => total(s.spends.filter(e => e.day === d))),
       lim = days.map(d => v.limitOn(d)),
       top = Math.max(1, ...lim, Math.min(Math.max(...paid), Math.max(...lim, 1) * 3)) * 1.05,
       step = W / 7,
-      bw = Math.min(26, step - 8);
-    const y = (n: number) => H - Math.min(1, n / top) * H,
+      bw = Math.max(4, Math.min(34, step * 0.62));
+    const y = (a: number) => H - Math.min(1, a / top) * H,
       m = (i: number) => step * i + (step - bw) / 2;
     const body = days
       .map(
         (d, i) =>
-          `<rect x="${m(i)}" y="${Math.min(H - 4, y(paid[i]))}" width="${bw}" height="${Math.max(4, H - y(paid[i]))}" rx="5" fill="${d === v.now ? x.now : x.bar}"/><path d="M${m(i) - 3} ${y(lim[i])}H${m(i) + bw + 3}" stroke="${x.hink}" stroke-width="2"/>`,
+          `<rect x="${m(i)}" y="${Math.min(H - 3, y(paid[i]))}" width="${bw}" height="${Math.max(3, H - y(paid[i]))}" rx="${Math.min(5, bw / 4)}" fill="${d === v.now ? x.now : x.bar}"/><path d="M${m(i) - 2} ${y(lim[i])}H${m(i) + bw + 2}" stroke="${x.hink}" stroke-width="${flat ? 1.5 : 2}"/>`,
       )
       .join('');
-    return row({ w: 'fill', h: 'fill', bg: x.hero, r: round(c), p: 14, gap: 12 }, [
-      col({ w: 106, h: 'fill', justify: 'between' }, [
+    const chart = col(
+      { ...(side || flat ? { flex: 1, h: 'fill' as const } : { w: 'fill' as const, flex: 1 }), justify: 'end', gap: names ? 2 : 0 },
+      [
+        svg(W, H, body),
+        names &&
+          row(
+            { w: 'fill' },
+            days.map(d => text(WEEK[weekday(d)][0], flat ? 10 : 12, x.hink, { bold: d === v.now, align: 'center', s: { flex: 1 } })),
+          ),
+      ],
+      { do: 'open', path: 'reports' },
+      'Open reports',
+    );
+    if (flat)
+      return row({ w: 'fill', h: 'fill', bg: x.hero, r: Math.min(round(c), h / 2), px: 14, py: 8, gap: 12, align: 'center' }, [
         col(
-          {},
-          [
-            text('Spent today', 13, x.hink),
-            text(rs(v.used), 28, x.hink, { bold: true }),
-            text(v.rest < 0 ? `${big(v)} over` : `${big(v)} left`, 13, x.hink),
-          ],
-          HOME,
-        ),
-        row(
-          { h: 40, w: 96, r: c.t.look.rs, bg: x.hink, align: 'center', justify: 'center', gap: 4 },
-          [icon(c, 'plus', 18, x.hero), text('Add', 15, x.hero, { bold: true })],
+          { w: L },
+          [text(n, fit(n, L, 22), x.hink, { bold: true }), h >= 54 && text(w < 230 ? 'spent' : 'spent today', 12, x.hink)],
           ADD,
           'Add spending',
         ),
-      ]),
-      col(
-        { flex: 1, h: 'fill', gap: 4 },
-        [
-          svg(W, H, body),
+        chart,
+      ]);
+    if (side)
+      return row({ w: 'fill', h: 'fill', bg: x.hero, r: round(c), p: 14, gap: 12 }, [
+        col({ w: L, h: 'fill', justify: 'between' }, [
+          col(
+            {},
+            [h >= 130 && text('Spent today', 13, x.hink), text(n, fit(n, L, 28), x.hink, { bold: true }), text(left, 13, x.hink)],
+            HOME,
+          ),
           row(
-            { w: 'fill' },
-            days.map(d => text(WEEK[weekday(d)][0], 12, x.hink, { bold: d === v.now, align: 'center', s: { flex: 1 } })),
+            { h: Math.min(40, h * 0.27), w: 96, r: c.t.look.rs, bg: x.hink, align: 'center', justify: 'center', gap: 4 },
+            [icon(c, 'plus', 18, x.hero), text('Add', 15, x.hero, { bold: true })],
+            ADD,
+            'Add spending',
           ),
-        ],
-        { do: 'open', path: 'reports' },
-        'Open reports',
-      ),
-    ]);
-  },
-};
-
-// ---------- 4. Dial: a bike meter for the day
-const dial: Design = {
-  id: 'Dial',
-  name: 'Dial',
-  about: 'The needle climbs as you spend. Tap to add',
-  cells: [2, 2],
-  size: [156, 156],
-  draw: c => {
-    const {
-        v,
-        t: { v: x },
-      } = c,
-      S = Math.min(c.w, c.h) - 8,
-      f = v.limit ? Math.min(1.06, v.used / v.limit) : 1.06,
-      P = (a: number, q: number) => {
-        const r = ((a - 90) * Math.PI) / 180;
-        return `${(80 + q * Math.cos(r)).toFixed(1)} ${(80 + q * Math.sin(r)).toFixed(1)}`;
-      };
-    const arc = (a: number, b: number, q: number) => `M${P(a, q)}A${q} ${q} 0 ${b - a > 180 ? 1 : 0} 1 ${P(b, q)}`,
-      end = -125 + Math.min(1, f) * 250;
-    const ticks = Array.from(
-      { length: 11 },
-      (_, i) =>
-        `<path d="M${P(-125 + i * 25, 58)}L${P(-125 + i * 25, i % 5 ? 53 : 48)}" stroke="${x.hink}" stroke-width="2" opacity=".7"/>`,
-    ).join('');
-    return stack(
-      { w: 'fill', h: 'fill', bg: x.hero, r: round(c), align: 'center', justify: 'center' },
-      [
-        {
-          k: 'svg',
-          w: S,
-          h: S,
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="${S}" height="${S}"><path d="${arc(-125, 125, 68)}" fill="none" stroke="${mix(x.hero, x.hink, 0.16)}" stroke-width="12" stroke-linecap="round"/>${f > 0.01 ? `<path d="${arc(-125, Math.max(-123, end), 68)}" fill="none" stroke="${x.now}" stroke-width="12" stroke-linecap="round"/>` : ''}${ticks}<path d="M${P(end - 90, 4)}L${P(end, 44)}L${P(end + 90, 4)}Z" fill="${x.hink}"/><circle cx="80" cy="80" r="7" fill="${x.hink}"/></svg>`,
-        },
-        col({ w: 'fill', h: 'fill', align: 'center', justify: 'end', pb: 10 }, [
-          text(big(v), 22, x.hink, { bold: true }),
-          text(word(v), 12, x.hink),
         ]),
-      ],
-      ADD,
-      `${big(v)} ${word(v)}. Add spending`,
-    );
-  },
-};
-
-// ---------- 5. Sunset: the sun goes down with the money
-const sunset: Design = {
-  id: 'Sunset',
-  name: 'Sunset',
-  about: 'The sun goes down as you spend',
-  cells: [4, 2],
-  size: [330, 156],
-  draw: c => {
-    const {
-        v,
-        t: { v: x, look, colors },
-      } = c,
-      w = Math.round(c.w),
-      h = Math.round(c.h),
-      is = look.id === 'sunset',
-      [, h0, a0] = colors;
-    const s1 = is ? x.s1 : mix(x.hero, x.hink, 0.06),
-      s3 = is ? x.s3 : mix(h0, a0, 0.45),
-      g3 = is ? x.h3 : mix(h0, '#0a0a12', 0.72),
-      g1 = is ? x.h1 : mix(s3, g3, 0.45),
-      g2 = is ? x.h2 : mix(s3, g3, 0.72),
-      low = best(g3, 0.05),
-      sun = is ? x.sun : reads(a0, s3, x.hink, 1.7),
-      y = h * (0.24 + 0.5 * (1 - v.left)),
-      ground = h - 50;
-    const chips = habits(c.s, v.now, w < 270 ? 2 : 3);
-    return stack({ w: 'fill', h: 'fill', bg: g3, r: round(c) }, [
-      svg(
-        w,
-        h,
-        `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset=".7" stop-color="${s3}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/><circle cx="${w * 0.76}" cy="${y}" r="34" fill="${sun}" opacity=".3"/><circle cx="${w * 0.76}" cy="${y}" r="24" fill="${sun}"/><path d="M0 ${ground - 12}Q${w * 0.2} ${ground - 40} ${w * 0.45} ${ground - 14}T${w} ${ground - 24}V${h}H0Z" fill="${g1}"/><path d="M0 ${ground}Q${w * 0.3} ${ground - 24} ${w * 0.6} ${ground - 4}T${w} ${ground - 8}V${h}H0Z" fill="${g2}"/><path d="M0 ${ground + 10}Q${w * 0.35} ${ground - 8} ${w * 0.7} ${ground + 6}T${w} ${ground + 2}V${h}H0Z" fill="${g3}"/>`,
-      ),
-      col({ w: 'fill', h: 'fill', px: 16, pt: 10, pb: 10, justify: 'between' }, [
-        col({ w: 'fill' }, [text(big(v), 34, x.hink, { bold: true }), text(`${word(v)} of ${rs(v.limit)}`, 13, x.hink)], HOME),
-        row({ w: 'fill', gap: 8, align: 'center' }, [
-          ...chips.map(i =>
-            row(
-              { flex: 1, h: 36, r: Math.min(18, look.pill), bg: mix(g3, low, 0.2), align: 'center', justify: 'center' },
-              [text(`${cut(i.name)} ${i.amount}`, 13, low, { bold: true })],
-              spend(i),
-              `Add ${i.name} ${i.amount}`,
-            ),
-          ),
-          plus(c, 38, sun, best(sun, 0)),
-        ]),
+        chart,
+      ]);
+    return col({ w: 'fill', h: 'fill', bg: x.hero, r: round(c), p: 14, gap: 10 }, [
+      row({ w: 'fill', align: 'center' }, [
+        col(
+          { flex: 1 },
+          [text(n, fit(n, w - 88, 26), x.hink, { bold: true }), text(w < 200 ? 'spent today' : `spent today, ${left}`, 12, x.hink)],
+          HOME,
+        ),
+        plus(c, 42, x.hink, x.hero),
       ]),
+      chart,
     ]);
   },
 };
 
-// ---------- 6. Tree: a real picture of the tree, greener when you have spent less
-export const STAGES = 8;
-const tree: Design = {
-  id: 'Tree',
-  name: 'Tree',
-  about: 'Leaves dry through the day as you spend',
-  cells: [2, 3],
-  size: [156, 240],
-  draw: c => {
-    const {
-        v,
-        t: { v: x, look },
-      } = c,
-      id = isTree(look.id) ? look.id : 'soft',
-      stage = v.rest < 0 ? STAGES - 1 : Math.min(STAGES - 2, Math.ceil((1 - v.left) * (STAGES - 2) - 0.001)),
-      wall = id === 'paper' || id === 'layered';
-    const s = Math.max(60, Math.min(c.w, c.h - 74)),
-      bg = wall ? (id === 'paper' ? '#ffb91d' : '#afdab1') : x.hero,
-      ink = wall ? best(bg) : x.hink;
-    return col(
-      { w: 'fill', h: 'fill', bg, r: round(c), align: 'center' },
-      [
-        col({ w: 'fill', px: 14, pt: 12 }, [text(big(v), 26, ink, { bold: true }), text(word(v), 13, ink)]),
-        col({ w: 'fill', flex: 1, align: 'center', justify: 'end' }, [{ k: 'image', name: `${id}-${stage}`, w: s, h: s }]),
-      ],
-      ADD,
-      `${big(v)} ${word(v)}. Add spending`,
-    );
-  },
-};
-
-// ---------- 7. Today: what was bought, with undo
+// ---------- Today: what was bought, with undo
 const list: Design = {
   id: 'TodayList',
   name: 'Today’s list',
   about: 'What you bought today, and the total',
   cells: [4, 3],
+  least: [2, 1],
   size: [330, 240],
   draw: c => {
     const {
         v,
-        t: { v: x, look },
+        w,
+        h,
+        t: { v: x },
       } = c,
-      n = Math.max(1, Math.floor((c.h - 86) / 38)),
+      wide = w >= 230,
+      only = h < 110,
+      spent = rs(total(v.today)),
       all = [...v.today].reverse(),
+      room = Math.max(0, Math.floor((h - 72) / 36)),
+      n = all.length > room ? Math.max(1, Math.floor((h - 90) / 36)) : room,
       l = all.slice(0, n);
+    const head = row(
+      {
+        w: 'fill',
+        ...(only ? { h: 'fill' as const } : { h: 62 }),
+        bg: x.hero,
+        px: wide ? 16 : 12,
+        align: 'center',
+        r: Math.min(round(c), h / 2),
+      },
+      [
+        col(
+          { flex: 1 },
+          [
+            text(wide ? `${spent} spent` : spent, fit(spent, w - 90, 22), x.hink, { bold: true }),
+            h >= 54 && text(wide ? `${big(v)} ${word(v)}` : 'spent today', wide ? 13 : 12, x.hink),
+          ],
+          HOME,
+        ),
+        plus(c, Math.min(44, h - 14), x.hink, x.hero),
+      ],
+    );
+    if (only) return head;
     return col({ w: 'fill', h: 'fill', bg: x.card, r: round(c), pb: 8 }, [
-      row({ w: 'fill', bg: x.hero, px: 16, py: 10, align: 'center', r: round(c) }, [
-        col({ flex: 1 }, [text(`${rs(total(v.today))} spent`, 22, x.hink, { bold: true }), text(`${big(v)} ${word(v)}`, 13, x.hink)], HOME),
-        plus(c, 44, x.hink, x.hero),
-      ]),
+      head,
       ...(l.length
         ? l.map(e =>
             row(
-              { w: 'fill', h: 38, px: 16, align: 'center', gap: 10 },
+              { w: 'fill', h: 36, px: wide ? 16 : 12, align: 'center', gap: wide ? 10 : 6 },
               [
-                icon(c, e.category, 20, x.dim),
+                wide && icon(c, e.category, 20, x.dim),
                 text(e.name, 15, x.ink, { s: { flex: 1 } }),
                 e.id === c.s.widget.last && text('Undo', 13, x.link, { bold: true, tap: { do: 'undo', id: e.id }, s: { px: 6, py: 8 } }),
-                text(rs(e.amount), 15, x.ink, { bold: true }),
+                (wide || e.id !== c.s.widget.last) && text(rs(e.amount), 15, x.ink, { bold: true }),
               ],
               { do: 'open', path: 'spending' },
             ),
           )
-        : [col({ w: 'fill', flex: 1, align: 'center', justify: 'center' }, [text('Nothing bought yet today', 14, x.dim)], ADD)]),
-      all.length > n && text(`${all.length - n} more in the app`, 12, x.dim, { s: { px: 16 } }),
+        : [
+            col(
+              { w: 'fill', flex: 1, align: 'center', justify: 'center' },
+              [text(wide ? 'Nothing bought yet today' : 'Nothing yet', 14, x.dim)],
+              ADD,
+            ),
+          ]),
+      // A tall widget has room left for quick taps.
+      all.length > 0 &&
+        room - l.length >= 3 &&
+        col({ w: 'fill', flex: 1, justify: 'end', px: 12, pb: 4 }, [chips(c, w - 24, 40, x.hi, x.ink)]),
+      all.length > n && text(`${all.length - n} more in the app`, 12, x.dim, { s: { px: wide ? 16 : 12 } }),
     ]);
   },
 };
 
-// ---------- 8. Month: a stronger square is a costlier day
-const month: Design = {
-  id: 'Month',
-  name: 'Month',
-  about: 'A stronger square is a costlier day',
-  cells: [4, 3],
-  size: [330, 240],
-  draw: c => {
-    const {
-        v,
-        t: { v: x },
-      } = c,
-      W = Math.round(c.w - 28),
-      lead = weekday(v.start),
-      rows = Math.ceil((lead + v.days.length) / 7),
-      H = Math.max(80, Math.round(c.h - 28 - 58)),
-      cw = W / 7,
-      ch = Math.min(38, H / rows),
-      top = Math.max(1, ...v.days.map(d => Math.min(d, v.limit * 4 || d)));
-    const body = v.days
-      .map((a, i) => {
-        const d: Day = v.start + i,
-          k = lead + i,
-          X = (k % 7) * cw + 2,
-          Y = Math.floor(k / 7) * ch + 2,
-          w = cw - 4,
-          h = ch - 4,
-          q = i > v.index ? 0 : a ? 0.18 + 0.82 * Math.min(1, a / top) : 0,
-          bg = mix(x.hero, x.now, q);
-        return `<rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="${Math.min(8, c.t.look.rs)}" fill="${i === v.index ? x.hink : i > v.index ? x.hero : bg}" ${i > v.index ? `stroke="${mix(x.hero, x.hink, 0.25)}" stroke-width="1.2"` : ''}/><text x="${X + w / 2}" y="${Y + h / 2 + 4.5}" text-anchor="middle" font-size="13" font-family="sans-serif" font-weight="${i === v.index ? 700 : 400}" fill="${i === v.index ? x.hero : best(bg, 0)}">${utc(d).getUTCDate()}</text>`;
-      })
-      .join('');
-    return col({ w: 'fill', h: 'fill', bg: x.hero, r: round(c), p: 14, gap: 8 }, [
-      row({ w: 'fill', align: 'center' }, [
-        col(
-          { flex: 1 },
-          [
-            text(`${big(v)} ${word(v)}`, 20, x.hink, { bold: true }),
-            text(`${rs(total(v.spends))} spent since ${short(v.start)}`, 13, x.hink),
-          ],
-          HOME,
-        ),
-        plus(c, 44, x.now, best(x.now, 0)),
-      ]),
-      col({ w: 'fill', flex: 1, align: 'center' }, [svg(W, Math.round(ch * rows), body)], { do: 'open', path: 'reports' }, 'Open reports'),
-    ]);
-  },
-};
-
-// ---------- 9. Strip: a thin bar for the top or bottom of a screen
+// ---------- Strip: a thin bar for the top or bottom of a screen
 const strip: Design = {
   id: 'Strip',
   name: 'Strip',
   about: 'One thin row with two quick taps',
   cells: [4, 1],
+  least: [2, 1],
   size: [330, 72],
   draw: c => {
+    if (c.h >= 104) return quick.draw(c);
     const {
         v,
+        w,
+        h,
         t: { v: x, look },
       } = c,
-      items = habits(c.s, v.now, c.w < 270 ? 1 : 2),
-      e = last(c);
+      k = w < 230 ? 0 : w < 300 ? 1 : w < 420 ? 2 : 3,
+      items = habits(c.s, v.now, k),
+      e = last(c),
+      B = Math.min(48, h - 14),
+      n = big(v),
+      chip = (t: string, tap: Tap, label?: string) =>
+        row({ h: B - 2, px: 12, r: look.pill, bg: x.hi, align: 'center' }, [text(t, 14, x.ink, { bold: true })], tap, label);
     return row(
-      { w: 'fill', h: 'fill', bg: x.card, r: Math.min(36, look.id === 'poster' ? 0 : 36), pl: 18, pr: 10, align: 'center', gap: 8 },
+      { w: 'fill', h: 'fill', bg: x.card, r: Math.min(h / 2, look.id === 'poster' ? 0 : 36), pl: 18, pr: 10, align: 'center', gap: 8 },
       [
-        col({ flex: 1 }, [text(big(v), 21, x.ink, { bold: true }), text(e ? `${e.name} added` : word(v), 12, x.dim)], HOME),
-        ...(e
-          ? [
-              row({ h: 46, px: 14, r: look.pill, bg: x.hi, align: 'center' }, [text('Undo', 14, x.ink, { bold: true })], {
-                do: 'undo',
-                id: e.id,
-              }),
-              ...items.slice(0, 1),
-            ]
-          : items
-        ).map(i =>
-          'k' in i
-            ? i
-            : row(
-                { h: 46, px: 12, r: look.pill, bg: x.hi, align: 'center' },
-                [text(`${cut(i.name)} ${i.amount}`, 14, x.ink, { bold: true })],
-                spend(i),
-                `Add ${i.name} ${i.amount}`,
-              ),
+        col(
+          { flex: 1 },
+          [text(n, k ? 21 : fit(n, w - 92, 24), x.ink, { bold: true }), h >= 54 && text(e ? 'Added' : word(v), 12, x.dim)],
+          HOME,
         ),
-        plus(c, 48),
+        e && w >= 170 && chip('Undo', { do: 'undo', id: e.id }),
+        ...items.slice(0, e ? Math.max(0, k - 1) : k).map(i => chip(`${cut(i.name)} ${i.amount}`, spend(i), `Add ${i.name} ${i.amount}`)),
+        plus(c, B),
       ],
     );
   },
 };
 
-// ---------- 10. Battery: ten cells of charge for the day
-const battery: Design = {
-  id: 'Battery',
-  name: 'Battery',
-  about: 'Ten cells for the day. Each is a tenth of it',
-  cells: [2, 1],
-  size: [156, 72],
-  draw: c => {
-    const {
-        v,
-        t: { v: x },
-      } = c,
-      W = Math.round(c.w - 28),
-      n = Math.ceil(v.left * 10 - 0.001),
-      k = (W - 6) / 10;
-    return col(
-      { w: 'fill', h: 'fill', bg: x.hero, r: Math.min(24, round(c)), px: 14, justify: 'center', gap: 6 },
-      [
-        row({ w: 'fill', align: 'end', justify: 'between' }, [
-          text(big(v), 19, x.hink, { bold: true }),
-          text(v.rest < 0 ? 'over' : 'left', 13, x.hink),
-        ]),
-        svg(
-          W,
-          20,
-          Array.from(
-            { length: 10 },
-            (_, i) =>
-              `<rect x="${(i * k).toFixed(1)}" y="0" width="${(k - 3).toFixed(1)}" height="20" rx="3" fill="${i < n ? x.now : mix(x.hero, x.hink, 0.16)}"/>`,
-          ).join('') + `<rect x="${W - 5}" y="6" width="5" height="8" rx="2" fill="${x.hink}"/>`,
-        ),
-      ],
-      ADD,
-      `${big(v)} ${word(v)}. Add spending`,
-    );
-  },
-};
-
-export const DESIGNS: Design[] = [quick, taps, week, sunset, dial, tree, list, month, strip, battery];
+export const TOOLS: Design[] = [quick, taps, week, list, strip];
+export const DESIGNS: Design[] = [...TOOLS, ...LOOK_WIDGETS];
+// The theme a widget wears: its own design, or the one the app uses now.
+export const themeFor = (id: string, s: State): Theme => themeOf(s.design, DESIGNS.find(x => x.id === id)?.look);
 export const drawWidget = (id: string, s: State, now: Day, t: Theme, w: number, h: number): Node => {
   const d = DESIGNS.find(x => x.id === id) ?? quick;
-  return d.draw({ s, v: calc(s, now), t, w, h });
+  return d.draw({ s, v: calc(s, now), t, w: Math.max(40, Math.round(w)), h: Math.max(40, Math.round(h)) });
 };
